@@ -1,698 +1,1417 @@
 <!DOCTYPE html>
 <html lang="da">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Julegrind · CS2</title>
-    <style>
-        :root {
-            color-scheme: dark;
-            --night: #171f1b;
-            --panel: #262f27;
-            --panel-deep: #1d251f;
-            --edge: #434b3b;
-            --text: #fbefda;
-            --muted: #c2c1ad;
-            --gold: #f4c98e;
-            --green: #b7d299;
-            --red: #f0a28e;
-        }
-        *, *::before, *::after { box-sizing: border-box; }
-        body {
-            margin: 0;
-            min-height: 100vh;
-            color: var(--text);
-            font: 1rem/1.48 'Trebuchet MS', sans-serif;
-            background: radial-gradient(ellipse at 35% 0%, #394031, transparent 55rem), var(--night);
-        }
-        h1, h2, h3, p { margin: 0; }
-        h1, h2, h3 { line-height: 1.12; }
-        button, input, textarea { font: inherit; }
-        button { cursor: pointer; }
-        [hidden] { display: none !important; }
-        :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
-        .container { width: min(100% - 2rem, 66rem); margin: auto; }
-        .top-controls { display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding-block: 1.25rem; }
-        .brand { display: flex; align-items: center; gap: .65rem; }
-        .brand-avatar { display: block; width: 3.5rem; height: auto; border: 1px solid #646046; border-radius: 10px; flex-shrink: 0; }
-        .brand h1 { font-size: clamp(1.2rem, 4vw, 1.55rem); letter-spacing: -.035em; }
-        .brand p, .stat-label, .helper { color: var(--muted); font-size: .8rem; }
-        .edit-btn, .add-day-btn, .elo-form button, .undo-btn {
-            color: var(--text);
-            background: #333b2e;
-            border: 1px solid #555e47;
-            border-radius: 9px;
-            padding: .5rem .8rem;
-            font-size: .85rem;
-            font-weight: 700;
-        }
-        .edit-btn:hover, .add-day-btn:hover, .undo-btn:hover:not(:disabled) { background: #434b38; }
-        .edit-btn { flex-shrink: 0; white-space: nowrap; }
-        .edit-btn.active, .elo-form button { background: var(--gold); color: #30261e; border-color: var(--gold); }
-        .elo-form button:hover { background: #ffdbad; }
-        .undo-btn { min-height: 2.55rem; }
-        .undo-btn:disabled { opacity: .42; cursor: not-allowed; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Til Mor, Far &amp; Ida — Fra Jonas</title>
+  <style>
+    :root {
+      --bg-dark: #150e0a;
+      --bg-warm: #24160e;
+      --card-bg: #1e140e;
+      --cream: #f5efe6;
+      --cream-muted: #c8b9a6;
+      --gold: #d4a359;
+      --gold-dim: rgba(212, 163, 89, 0.25);
+      --paper: #faf5ec;
+      --ink: #241911;
+    }
 
-        .hero {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) minmax(0, 1.08fr);
-            overflow: hidden;
-            border: 1px solid #51513d;
-            border-radius: 19px;
-            background: radial-gradient(ellipse at 0% 0%, #423d2d, transparent 80%), var(--panel);
-            box-shadow: 0 14px 30px #10151070;
-        }
-        .elo-main { padding: clamp(1.1rem, 4vw, 2.25rem); }
-        .eyebrow { color: var(--gold); font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-        .total-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .15rem .65rem; margin-block: .15rem .7rem; }
-        .elo-total { font-size: clamp(2.6rem, 7vw, 4.8rem); line-height: 1; letter-spacing: -.07em; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; min-width: 0; }
-        .elo-net { font-size: .85rem; font-weight: 700; }
-        .elo-form { display: flex; flex-wrap: wrap; align-items: end; gap: .5rem; margin-top: .85rem; }
-        .elo-form label { flex: 1 1 8rem; }
-        .elo-form button { min-height: 2.55rem; }
-        .helper { margin-top: .35rem; }
-        .feedback { margin-top: .4rem; color: var(--green); font-size: .82rem; }
-        .feedback:empty { margin: 0; }
-        .feedback.error, .loss-text { color: var(--red); }
-        .win-text { color: var(--green); }
-        .hero-art { width: 100%; height: 100%; min-height: 17rem; object-fit: cover; display: block; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        .chart-card {
-            margin-top: 1.1rem;
-            border: 1px solid var(--edge);
-            border-radius: 13px;
-            padding: clamp(.85rem, 2.5vw, 1.25rem);
-            background: var(--panel);
-        }
-        .chart-header {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
-            align-items: baseline;
-            gap: .5rem;
-            margin-bottom: .65rem;
-        }
-        .chart-header h2 { font-size: 1.03rem; }
-        .chart-wrap {
-            width: 100%;
-            background: var(--panel-deep);
-            border: 1px solid #353e31;
-            border-radius: 10px;
-            padding: .5rem .5rem .25rem;
-        }
-        .chart-wrap svg {
-            display: block;
-            width: 100%;
-            height: auto;
-            overflow: visible;
-        }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      background-image: 
+        radial-gradient(ellipse at 50% 0%, rgba(212, 140, 65, 0.24) 0%, rgba(36, 22, 14, 0.65) 48%, rgba(16, 10, 7, 1) 92%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 14px);
+    }
 
-        .spread { display: grid; grid-template-columns: minmax(0, 2fr) minmax(14rem, 1fr); gap: 1.1rem; margin-top: 1.5rem; }
-        .journal > h2 { margin-bottom: .7rem; font-size: 1.35rem; }
-        #daysContainer, .sidebar { display: grid; gap: .7rem; align-content: start; }
-        .day-card, .side-card { border: 1px solid var(--edge); border-radius: 13px; padding: clamp(.8rem, 2.5vw, 1.25rem); background: var(--panel); }
-        .day-header, .side-heading { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
-        .day-title-group { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem; }
-        .day-title, .sidebar h2 { font-size: 1.03rem; }
-        .day-date { color: var(--muted); font-size: .78rem; }
-        .status-pill { color: var(--green); font-size: .75rem; }
-        .status-pill.waiting, .muted { color: var(--muted); }
-        .stats-grid { display: grid; grid-template-columns: 1.3fr .8fr 1fr; gap: .5rem; margin-top: .7rem; }
-        .stat-value { font-size: clamp(1rem, 4vw, 1.35rem); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-        .stat-value .win-text + .loss-text { margin-left: .4rem; }
-        .overall-box { margin-top: .8rem; padding: .65rem .8rem; border-left: 2px solid #a28059; background: var(--panel-deep); border-radius: 0 7px 7px 0; }
-        .overall-text { margin-top: .15rem; color: var(--muted); font-size: .88rem; overflow-wrap: anywhere; white-space: pre-wrap; }
-        .add-day-btn { margin-top: .85rem; width: 100%; padding-block: .65rem; }
-        .progress-track { height: .45rem; margin-top: .65rem; border-radius: 999px; background: #181f19; overflow: hidden; }
-        .progress-fill { height: 100%; border-radius: inherit; background: var(--gold); }
-        .side-heading strong { color: var(--gold); font-size: .9rem; }
-        .focus-pills { display: grid; gap: .25rem; margin-top: .6rem; }
-        .focus-pill { display: flex; align-items: center; gap: .5rem; padding: .25rem 0; border: 0; background: none; color: var(--muted); text-align: left; font-size: .85rem; }
-        .focus-pill::before { content: ''; flex: 0 0 .8rem; height: .8rem; border: 1px solid #858e72; border-radius: 3px; }
-        .focus-pill.checked::before { background: var(--green); border-color: var(--green); box-shadow: inset 0 0 0 2px var(--panel); }
-        .focus-pill:hover, .focus-pill.checked { color: var(--text); }
-        .profile-link { display: flex; justify-content: space-between; align-items: center; gap: .75rem; text-decoration: none; color: var(--text); }
-        .profile-link span { color: var(--gold); font-size: .82rem; }
-        .profile-link:hover span { text-decoration: underline; text-underline-offset: .2em; }
-        .edit-panel { display: none; margin-top: .85rem; }
-        .edit-panel.visible { display: block; }
-        .edit-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-bottom: .6rem; }
-        .input-group { display: grid; gap: .25rem; min-width: 0; color: var(--muted); font-size: .8rem; }
-        .input-group input, .input-group textarea { width: 100%; min-width: 0; color: var(--text); background: var(--panel-deep); border: 1px solid #66705a; border-radius: 8px; padding: .5rem .65rem; font-size: 1rem; }
-        .input-group textarea { resize: vertical; }
-        .input-group input[aria-invalid="true"] { border-color: var(--red); }
-        .edit-error { color: var(--red); font-size: .8rem; margin-bottom: .5rem; }
-        .footer-cozy { padding-block: 1rem 1.4rem; color: var(--muted); font-size: .78rem; }
-        @media (max-width: 42rem) {
-            .hero, .spread { grid-template-columns: 1fr; }
-            .hero-art { height: clamp(9rem, 37vw, 15rem); min-height: 0; object-position: center 57%; }
-        }
-        @media (max-width: 30rem) {
-            .edit-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-    </style>
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(255, 235, 205, 0.4) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+
+    .embers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .ember {
+      position: absolute;
+      bottom: -10px;
+      width: 4px;
+      height: 4px;
+      background: #ff9d3b;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ff7b00;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.65; }
+      80% { opacity: 0.3; }
+      100% { transform: translateY(-90vh) translateX(25px) scale(0.3); opacity: 0; }
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .pill-btn {
+      background: rgba(38, 24, 16, 0.85);
+      border: 1px solid rgba(212, 163, 89, 0.28);
+      color: var(--cream);
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.25s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--gold);
+      background: rgba(58, 37, 24, 0.95);
+    }
+
+    .pill-btn.active {
+      background: rgba(212, 130, 50, 0.25);
+      border-color: #f0a44b;
+      box-shadow: 0 0 18px rgba(240, 164, 75, 0.25);
+    }
+
+    .gear-btn {
+      padding: 0.55rem 0.8rem;
+      opacity: 0.7;
+    }
+    .gear-btn:hover {
+      opacity: 1;
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 3.5rem;
+    }
+
+    .year-tag {
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 5vw, 3.8rem);
+      font-weight: 600;
+      color: var(--cream);
+      line-height: 1.12;
+      margin-bottom: 0.65rem;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.5);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    .subtitle {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--cream-muted);
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 2.2rem;
+      padding: 1rem 0.5rem;
+    }
+
+    .gift-package {
+      position: relative;
+      border-radius: 18px;
+      padding: 2.2rem 1.5rem 1.8rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .gift-mor {
+      background: linear-gradient(145deg, #243b2c 0%, #16261c 100%);
+      transform: rotate(-1.4deg);
+      --ribbon: #9e2a2b;
+      --ribbon-dark: #6e1a1b;
+    }
+
+    .gift-far {
+      background: linear-gradient(145deg, #4a1c1d 0%, #2b0f10 100%);
+      transform: rotate(0.9deg) translateY(-4px);
+      --ribbon: #c59b47;
+      --ribbon-dark: #8c6a27;
+    }
+
+    .gift-ida {
+      background: linear-gradient(145deg, #1f2d42 0%, #121b29 100%);
+      transform: rotate(-0.8deg);
+      --ribbon: #b83b3b;
+      --ribbon-dark: #7d2222;
+    }
+
+    .gift-package:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.02);
+      box-shadow: 0 26px 48px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 163, 89, 0.18);
+    }
+
+    .ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 22px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--ribbon-dark), var(--ribbon), var(--ribbon-dark));
+      box-shadow: 0 0 12px rgba(0,0,0,0.45);
+      z-index: 1;
+    }
+
+    .ribbon-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 34px;
+      height: 20px;
+      background: linear-gradient(180deg, var(--ribbon-dark), var(--ribbon), var(--ribbon-dark));
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      z-index: 1;
+    }
+
+    .bow-svg {
+      position: relative;
+      z-index: 3;
+      width: 84px;
+      height: 44px;
+      margin: -14px auto 8px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+    }
+
+    .gift-tag {
+      position: relative;
+      z-index: 2;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 1.6rem 1.2rem 1.4rem;
+      margin-top: 0.25rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+      border: 1px solid #e2d5c1;
+      background-image: radial-gradient(rgba(160, 130, 95, 0.08) 1px, transparent 0);
+      background-size: 14px 14px;
+    }
+
+    .tag-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #2b1d14;
+      border: 2px solid #c5a87e;
+      margin: -0.6rem auto 0.85rem;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+    }
+
+    .tag-greeting {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #8c6d46;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .tag-recipient {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+      color: #1f140d;
+      line-height: 1.1;
+      margin-bottom: 0.25rem;
+    }
+
+    .tag-from {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: #6b533b;
+      margin-bottom: 1.25rem;
+    }
+
+    .open-btn {
+      background: #8f2424;
+      color: #fffaf2;
+      border: none;
+      padding: 0.6rem 1.35rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 0 4px 12px rgba(143, 36, 36, 0.35);
+    }
+
+    .gift-package:hover .open-btn {
+      background: #a82b2b;
+      transform: scale(1.04);
+    }
+
+    #player-view {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: rgba(38, 24, 16, 0.7);
+      border: 1px solid rgba(212, 163, 89, 0.2);
+      color: var(--cream-muted);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #1a1008;
+      font-weight: 600;
+      border-color: var(--gold);
+    }
+
+    .studio-card {
+      background: linear-gradient(180deg, rgba(36, 23, 15, 0.92), rgba(24, 15, 10, 0.96));
+      border: 1px solid rgba(212, 163, 89, 0.22);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+      margin-bottom: 2.5rem;
+    }
+
+    .track-header {
+      display: flex;
+      align-items: center;
+      gap: 1.75rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+
+    .vinyl-cover {
+      position: relative;
+      width: 120px;
+      height: 120px;
+      flex-shrink: 0;
+    }
+
+    .sleeve {
+      position: relative;
+      z-index: 2;
+      width: 112px;
+      height: 112px;
+      background: linear-gradient(135deg, #2b1d12, #140c07);
+      border: 1px solid var(--gold);
+      border-radius: 8px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 4px 6px 16px rgba(0,0,0,0.6);
+    }
+
+    .sleeve-id {
+      font-size: 0.55rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+    }
+
+    .sleeve-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--cream);
+    }
+
+    .sleeve-footer {
+      font-size: 0.55rem;
+      color: var(--cream-muted);
+    }
+
+    .disc {
+      position: absolute;
+      top: 6px;
+      right: -24px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--gold) 0%, var(--gold) 16%, #111 17%, #222 45%, #111 65%, #262626 100%);
+      border: 1px solid #333;
+      z-index: 1;
+      transition: transform 0.6s ease;
+    }
+
+    .disc.spinning {
+      animation: spin 4s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .track-meta {
+      margin-left: 1.2rem;
+    }
+
+    .track-for {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+
+    .track-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.15rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .track-inspired {
+      color: var(--cream-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+
+    .audio-controls {
+      background: rgba(15, 9, 6, 0.6);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .play-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #1a1008;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--cream-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    #seek-bar {
+      flex: 1;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .preset-btn {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--cream);
+      padding: 0.75rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn.active {
+      border-color: var(--gold);
+      background: rgba(212, 163, 89, 0.14);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .eq-box {
+      background: rgba(15, 9, 6, 0.5);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .eq-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .eq-sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .eq-band label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--cream-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .eq-band input {
+      width: 100%;
+    }
+
+    .cert-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .cert-header-bar h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+    }
+
+    .gold-btn {
+      background: var(--gold);
+      color: #1c1108;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .certificate {
+      background: #fdfaf3;
+      color: #1e1610;
+      padding: 1.25rem;
+      border-radius: 4px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+
+    .cert-border-outer {
+      border: 2px solid #b58d3d;
+      padding: 6px;
+    }
+
+    .cert-border-inner {
+      border: 1px solid #d4b87a;
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    .cert-top-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: #8a6d3b;
+      margin-bottom: 1.5rem;
+    }
+
+    .cert-badge {
+      display: inline-block;
+      border: 1px solid #c9a65b;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      color: #7a5c29;
+      margin-bottom: 0.9rem;
+    }
+
+    .cert-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.2rem;
+    }
+
+    .cert-sub {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: #6e583b;
+      margin-bottom: 1.25rem;
+    }
+
+    .cert-body-text {
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #3b2e22;
+    }
+
+    .owner-box {
+      background: #f4ecdc;
+      border: 1px solid #dfcfa9;
+      padding: 1.1rem;
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .owner-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+    }
+
+    .owner-role {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      color: #8a6d3b;
+      margin-top: 0.2rem;
+    }
+
+    .work-box {
+      background: #1d1510;
+      color: #faf5ec;
+      padding: 1.35rem;
+      max-width: 540px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .work-box-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+
+    .work-box-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .work-box-sub {
+      font-size: 0.78rem;
+      color: #c8b9a6;
+    }
+
+    .cert-table {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto 2rem;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    .cert-table td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #e6dcc8;
+    }
+
+    .cert-table td:first-child {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: #8a6d3b;
+      width: 42%;
+    }
+
+    .cert-signatures {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      max-width: 540px;
+      margin: 0 auto 1.5rem;
+      gap: 1rem;
+    }
+
+    .sig-block {
+      text-align: center;
+    }
+
+    .sig-script {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      border-bottom: 1px solid #b8a582;
+      padding: 0 1rem 0.25rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .sig-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      color: #7a6344;
+    }
+
+    .wax-seal {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #a82828, #691212);
+      color: #f7e6c4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 6px;
+      border: 2px dashed rgba(247, 230, 196, 0.45);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .cert-footer-note {
+      font-size: 0.72rem;
+      color: #7a6852;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 4, 0.82);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-card {
+      background: #23160e;
+      border: 1px solid rgba(212, 163, 89, 0.35);
+      border-radius: 18px;
+      padding: 1.75rem;
+      max-width: 460px;
+      width: 100%;
+    }
+
+    .modal-card h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-card p {
+      font-size: 0.85rem;
+      color: var(--cream-muted);
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+
+    .file-row {
+      margin-bottom: 0.9rem;
+      background: rgba(0,0,0,0.25);
+      padding: 0.75rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .file-row label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--gold);
+    }
+
+    .file-row input[type="file"] {
+      font-size: 0.8rem;
+      color: var(--cream);
+      width: 100%;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-print, #certificate-print * { visibility: visible; }
+      #certificate-print {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none;
+      }
+    }
+  </style>
 </head>
 <body>
-    <main class="container">
-        <header class="top-controls">
-            <div class="brand">
-                <img class="brand-avatar" src="data:image/png;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAoHBwkQEAsJCQkICAsNCA0HCAcHCBEJCgcNFxMZGBYfFhUaHysjGikqHRUWJDUlKi0vMjIyGS44PTcwPCsxMi8BCgsLDw4PFQ8PFS8dFh0vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vLy8vL//AABEIAJQAxAMBIgACEQEDEQH/xAAcAAABBQEBAQAAAAAAAAAAAAAFAAIDBAYBBwj/xAA8EAACAgECBAUBBQYFAwUAAAABAgADEQQSBSEiMRMyQUJSBiNRYWJyFBVDgpKiBzNTcZGBseEWJFTB0v/EABkBAAMBAQEAAAAAAAAAAAAAAAABAgMEBf/EACIRAQEAAgICAgIDAAAAAAAAAAABAhEDMRIhMkETUQQUIv/aAAwDAQACEQMRAD8A7Vp8HczS0Avtg6rWZPeXKrlI/wBplF1ZQycHuDK1NimSrZzlRNcahebL8ZxK/wD9S3lenM4a17r6x+I8gy+rODKz0dxCtqSu6xaPYM+iUk9GAJXPDE5rYvfy7Yd8NRzEGa3X0oy73Ay0VOVBTw/UJzrsJ+O6FNNqdTgb+RC+WP0NtbAMpyDLg047r6xSbFqzoNSeW7vDVL5EzlfScQvo7e024s/Gs+THcECI0iTDmAYwienhluOHLHVR4iIjyJwiWkwicxH4iIgRhEWI7EREAbiIidAncQBmIo/EUBp5ILSpbYxGW8rQhoNfZhldhZ07laZnT3s20E9Q8/2kIaTUIrbQe88SR6tafh+rDbmHL5K0t13ZfCnpmf0WrbnyAAbzS9pNUNz4HP5Sk1ofF7D0ElQkg5+PTBlOoB7EY/VLyP6jtHstLfhhhsMpamhlz+Eu02jIGO0msRWyPvj0TP6mxVRn/LPNeO8QNtpwdoXytPUOMcOdq7VqJzsaePakMtjq46g21laKT2qNn9L8TWyvbuxZX/m1s3tm00t+4d+yzyTges8PVIw8jq1Tz0bhGozgnud3mivqn2OXU+Sxe3ukukfsI+k7lP4LIKzgj9UVKNDpTkYjnWVdFZLhHrO7gy3NOXliMicIj8TmJ1MDCJzEkInCIyMxERH4ixAI8ToEeBFiAMxFH4igb510lnPG/mfbCfibMbT1D2tAlbYKk/2y87euTk/Jp5EelRPT61l3MWxn2y7pOIAbir8z8mmddvmSZxNTt5nIhoN3peIIFG7kS27csvnXqFDh558nFG9hOAvlj040xPhuz+Ht6urq3RyFXoWm4qpYbWz/ADTQ6e0FVOP1Ty3QcQUMjV2Oy+6uzzT0XgWrrtQFD3XaytDVFFCinuJ51/iF9MbSOIaSsks229V8s9MFfZZFxDRq9b1uoKlfK0CeFcM4VrGsVhS/L+JYu1VnoOhqNaqhzkL1NLSaJUbZtxhtvTCFemHIACZ27X0m0dx259fdJkTJyI6uhEHfcfjHIo/2gS5pjjEJL2Bg2kdiOQhKrtOnhuqx5ZuFiIiPxERO/bkqPEREficxGRhEWI/EREAjxFiPxFiAMxFH4igHzKDzlzOQsgqoPmPl+UnXHIL2DdU8l6SNge5Mr2MexPKWL3HUU5D4tKbH75UDobAJBOYze2O/do5D6HmJwoO+7I+MZLmi1DAg5M9H+jdZh1Q52ttnm2hqLOABynov0zQyvUf0y5P8ptelJWMq3fKzmp7H7otI+cA/GQ6tz1fdMjA7wNz/AItFXu9oE6VJJ5e6TrWszXejk3+v9KyxXX2PaRpsEsI6fdCElSvsc5P5YQqHLnKtPPGO0vKvab8XyZ59OYiKx+2LE7tuK9mYixH4ixHsjMThEfiLENgzbOYkmJzEewZiKSYihsPnO1K8bUBT5bfLIGXvjM0Nmis5BwihvbUkgfhoyQqmw/Jp5b0mct7ESsFJ5KMmH9TwZ8MVUkfpg5dOU3llKsFbazSoVUWUjk2AfjOD8e0adxyzcz8pJSjEhQDkxga+ntKWs5nA/TPTOAaQlt5HJVma+m+GhKlcjNj/AJZveFaUqqj1Pml34o+xrSoACT8ZR1Vi9R9ZetcKoXIHTAuptydqntMcvUXETWjPIYzFu9M/zSRKvViI/wAEfhIWVZ9MS1X6dMirrHLnLdKLyBjhVb0ydjiXgo9JHpq1wCBJsTt45qOPky3TcRuI9yoDO7CtVXc1ljbVWZXi/wBe6KoNXpB+2W+Xxm6dMrf/AH/0jy5Jj2XHxZ8nxjUY/CLHp6zyi36l45aS370epS3+RpKlqrqhz6c+ptUnj/t2ps1NS1rsW/qsaz8v4eaRjz45XToz/iZYY723eJzafQTKX/WrnP7NpB+Vrn27YLv+ouKWcjqUoHx01W3+6aXkkc84c63Go1NFYL3W11KPdY22CdT9X8IQH/3BtYe2lN0wWrr1FhJsvtsz7rLN39spNwyzuXQjy+1ZF5m2P8d6L/6z4RyPiWcxn/Kinmh4O/8AqD+qKL8qv67T18IXBss5/GdXhPnITO78s0AqDbVA6RLIpGB2nNF7Z39zKygNWMSlqvpLTlLN3dl6ds2Phr5R2jW0ynPrmVE14zrfonWqxFCixC3T8oR4L9G6wMDZQd3yb2z1H93ICHI5j2yTNac2IXEN+zDeD8A8ML4mGb4r7YfStEGRgdMznEPrrhOmyhu8SwfwapiOMf4l6y0mvS1+BWW2ru8zR3Iaeh6ziCMSic/buWVkJ/5gbgOp8atbTyYL9rX+aHEA5TLtWtJawZMBOIBjMkQesQcAk9ZPKMCyzRQSQMcppjN0rdQT0vNcyYCRg11IXssStQvU1jdMCa/6y0VeV02dS3+p5a503KTty/jyzy9B315fcBRp0Lit1a11Xys0xJ0AY5sA/Sy+X/iF+Kceu1LA2c1X/KrXy1Sg1r4J5CcfJcblt6nDMsMfFFVpdLUG2g8+ptzSZL6c9CjJ9zQfbZkMWJBgyzVvSVZzvqf+2RM9dNc8dz21LWNjI8PHxWQNqPuGIMp1i8tjZB6pYezPOF5KnHCJmvMQtHrzlN3PrOeLFM6vwi74q/dOyjvMUfmPCNjpuMA+Z0Xp3N+VYl+qKObBunbuXd7oDWjahrJ3s/n2/wDaUtRwtmz9q4y259vu/COVx+EtaRfqUNzDAD4yxVx3P8QCYxeBufJqHT9Szh4TrF8upqJHyVo907hG6Tie/u+7+aM4hefDfYOZX+qYxP3nX1M9JA91btt/7QhptfqGKm8jG3yr5YeVT4aYnX8G4lZfa6UPk2Nt2+VoV4N9Gajcmp4gu0L1V6Zere03mlWptvQMnytthOnRp3J5wlKg3CuHGsMVXG5upYa0+nPmaWAlS925/GOU/Eco5CtNC+klrr7gzoXHMy1o207EobahYfLS1irY36Vl4zaMstFXo2OG7j3S7Y1VFdl9xArrXduaXK9PgBSvL4+aeff4g8dDOOF6ZtyV9Wq2t5rPaP8ApNbZjGeMyzy0Fcc+pLL3Z3fbVu+w0yt0r+qBLL7G6nYVr+aU/EAJZzvc+7buVf0xDU0sQpAZj/qdU48s7lXp4ccxmlxNRX7XDTp1P4yldplIygFZ9vhyt9smN4JHyWRtrIIah89/7YKvs5ANglW3bWl5CWBI9Pb7pT12lcdSDOYsexn0q6XVNu8M9t25IcSwEDnM9p6mDgsO3xWF6LB9/OaZRGC26jEhzJQfWQkHnIaJA8UjBPaKAaerTWcsZLHzMsmHD39QYVFuOSIiidWyzvNXBsJXhpBJ2HJ+TTv7tGckGGfFJ7gf0xyms+YCPsrkAvwtSTuHSPbLWm4YDtyOXlhC/WaNOTugwu7zSjV9TcOLCut89W3xPasPEvIT0uiCnkDgSwyNzC8h7oN1X1PoaVBNiW2HpWinqZm+6Vk447oHXYoO7f8AJW+6XJE2jS115625j5Rt2uprDOW5LMjrOPlB4YZy7dTfpgTinHnsVqkc7F+1tsVvM33SpITX6z6orXxFDpuCbknm3HuIaqx11Bsd28vmbp+O2JNcbBus8/6vNIHuAIJGQG8sVv6OT9tJ9Pcf43p6nNvE9fserwaNFdf4vhK3rz5yOyxmJLsSWbc1jN1M0GabUFyWJyB5YQGCMzLkyrr48MZdwvBU9IGJRrCJqMlfs/DVdzN7pcOoC8syldYm9iMdVW3+aZYt70LuR37CR0PW1wrdSQV6ZUOpbap5nK7YqNUQSwHX8oSDYw+nrXmmM/GQ2Vhu/L8sfprGfHqZeXh7Nhn6c+6OQ9wDfSV8yMAyriv4cw3taXeLX11ZRD4j/JfKsDabVAsxsPMt0rK8ai5SdCtQ+4YH5mj2QcsxlZY4OOUsAAjaRFo9oNq/fFFZS4JGDFDR7bkXV+rgD8zRt3EKkBLOD07umZsXH3E/1SnxLW4TYW7+ZmlY+3NcJJuiOp+p+5RcHb9ktjeaD7/qHUPjZYVUL1+H7mmde8u4WvJZVZV2+39UmQpWCbGNjH+HOrUjjtWLLbG3PbY4B+Te2V7LWVfsVAy3hVUr/FsPlkVl2M26k+Gu3op/iNJ+C2o91eo1IKjy6PTKvl/EychjBvhnDFor8e8m20Ju+09vr/zCHCxlLdxBP7S3u80drrEWp/EyAy+Em7p3NBegoyzr4h5LuWxW/ibc+WZ4+103jKbTvGdxRlX8szuoY5HopXyzXXVNfWpsAW3b5fl8pntXpGUlWXmPN+WUQOgKnI7RO8kuQgnHaV3/AAPOCtrugv8AMh/lhem7/mZhLGVg4PaGtNqgwDZEzzxb8Waxee/LnK7KxAIGWTq6ZPb6EdpGhI7CRjHRlS0N6uTXnmPLL37KMFger2wOjGu3eB0n4rDCagEZ9JViJkKcB4hpa8nWCuvb5l3eaT3/AFClu8V1+HWPJ+mZu85OJc0i9hjlFtUm1HirMzA/fBllYHMenumg4loietR+mDtTo2CiwVvtK9X5ZUZ5xZ4ZaWC7z2h3wxy2gYEFcO4dbitvDIVl6Wmw0HBWsVFI3MW9sLPZb8Z7CPDP3iKbOj6TrK5Zbc5/+N/5ihovyR567GAdfl7drM20LyQHAiihxnz9IrrCg+zVE8vZZJcxrU2VnrZeqxupjFFOhwhd5JetWJIZur8Zb9SPuVcN6xRSKuC9l1jLokexyBoq7AM9i3eE2RVFboMFPDwfl/vFFFDqe4bdSEUkKWWzHwP4SvxdFDjA7rziihSAdSi8+UHXKM8hFFA1dgJ3S2MGwDyiijP7FK3YjmY7cYopnl26cenF5nnLCsQuRyM7FBRVKOR9T3hrhyKWQEcoooj+mjfh9D2aeplOxl6lDYzAPFqVW1tMhYVftGPC3dPliijiXo3AuB6J10wessPATlumt0+korAWmpKx+URRSnLe6sCKKKMn/9k=" width="196" height="148" alt="Mit CS-profilbillede">
-                <div><h1>Julegrind</h1><p>Counter-Strike 2 · Solo queue</p></div>
-            </div>
-            <button id="toggleEditBtn" class="edit-btn" type="button" aria-pressed="false">Rediger tal</button>
-        </header>
+  <div class="embers" id="embers"></div>
 
-        <section class="hero" aria-labelledby="elo-title">
-            <div class="elo-main">
-                <h2 class="eyebrow" id="elo-title">Samlet ELO</h2>
-                <p class="total-line"><strong class="elo-total" id="currentEloDisplay">19.458</strong><span class="elo-net loss-text" id="eloNetDisplay">−178 siden start</span></p>
-                <form class="elo-form" id="eloForm">
-                    <label class="input-group">ELO-ændring (+ = Win, − = Loss)
-                        <input id="eloChangeInput" type="text" placeholder="+125 eller -110" autocomplete="off" aria-describedby="eloEntryHint eloFeedback" required>
-                    </label>
-                    <button type="submit">Registrer</button>
-                    <button type="button" id="undoBtn" class="undo-btn" disabled>Fortryd sidste</button>
-                </form>
-                <p class="helper" id="eloEntryHint">Registreres på den seneste kampdag og opdaterer automatisk W/L og kampe.</p>
-                <p class="feedback" id="eloFeedback" role="status"></p>
-            </div>
-            <img class="hero-art" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MjAgMzQwIj4KICA8ZGVmcz4KICAgIDxsaW5lYXJHcmFkaWVudCBpZD0ic2t5IiB4Mj0iMCIgeTI9IjEiIGdyYWRpZW50VW5pdHM9Im9iamVjdEJvdW5kaW5nQm94Ij4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iIzE5MjkyMyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzRiNTc1MCIvPgogICAgPC9saW5lYXJHcmFkaWVudD4KICAgIDxnIGlkPSJmaXIiPgogICAgICA8cGF0aCBkPSJNMCAwLTE0IDI2aDdsLTE2IDE5aDlsLTE3IDIwaDI2djEwSDVWNjVoMjZMMTQgNDVoOUw3IDI2aDdaIiBmaWxsPSJjdXJyZW50Q29sb3IiLz4KICAgICAgPHBhdGggZD0ibTAgOS05IDE1aDEwbC0xMyAxN0gybC0xNCAxNkg4IiBmaWxsPSJub25lIiBzdHJva2U9IiNhOWIxYTEiIHN0cm9rZS1vcGFjaXR5PSIuMzIiIHN0cm9rZS13aWR0aD0iMyIvPgogICAgPC9nPgogICAgPHBhdHRlcm4gaWQ9ImdyYWluIiB3aWR0aD0iOCIgaGVpZ2h0PSI4IiBwYXR0ZXJuVW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHBhdGggZD0iTTEgMmgxdjFIMXptNSA0aDF2MUg2eiIgZmlsbD0iI2U3ZTRjOCIgb3BhY2l0eT0iLjE1Ii8+CiAgICA8L3BhdHRlcm4+CiAgPC9kZWZzPgogIDxwYXRoIGZpbGw9InVybCgjc2t5KSIgZD0iTTAgMGg1MjB2MzQwSDB6Ii8+CiAgPGNpcmNsZSBjeD0iMzU5IiBjeT0iNzAiIHI9IjI3IiBmaWxsPSIjZjJkOGE3Ii8+CiAgPGNpcmNsZSBjeD0iMzQ5IiBjeT0iNjIiIHI9IjUiIGZpbGw9IiNkZmMyOTEiLz48Y2lyY2xlIGN4PSIzNjkiIGN5PSI3OCIgcj0iNyIgZmlsbD0iI2RmYzI5MSIvPgogIDxwYXRoIGZpbGw9IiNlNWQ0YWQiIG9wYWNpdHk9Ii43NSIgZD0iTTM1IDcyaDJ2MmgtMnptNTItMzJoM3YzaC0zem01MSA1NmgydjJoLTJ6bTM5LTUyaDJ2MmgtMnptNTEgMzNoM3YzaC0zem0zMi01MmgydjJoLTJ6bTM5IDk3aDJ2MmgtMnptMTA4LTk1aDJ2MmgtMnptNDkgNDloM3YzaC0zem0zNS0zOWgydjJoLTJ6bS03MCA5MGgydjJoLTJ6TTU1IDEyOWgydjJoLTJ6Ii8+CiAgPHBhdGggZmlsbD0iIzUzNjA1YSIgZD0iTTAgMTk0IDg0IDEwOWw0NyA0MyA0OS02MiA4NiA5NSA2Ny01NCA1MCA0NCA3Mi03NyA2NSA3MHYxNzJIMHoiLz4KICA8cGF0aCBmaWxsPSIjYWRiMmE2IiBkPSJtNTggMTM2IDI2LTI3IDI3IDI1LTE4LTgtOCA3LTEwLTV6bTk5LTE3IDIzLTI5IDQwIDQ0LTI3LTEzLTEyIDUtMTItMTF6bTI3MiA3IDI2LTI4IDMyIDM0LTIxLTEwLTExIDUtMTItOHoiLz4KICA8cGF0aCBmaWxsPSIjM2E0YzQyIiBkPSJNMCAyMTZxODEtNTYgMTU3LTE2dDE1MS0xIDIxMi0yMnYxNjNIMHoiLz4KICA8cGF0aCBmaWxsPSIjODM5MDgzIiBkPSJNMCAyNzBxOTEtMzMgMTg4LTIydDE2Ni05IDE2NiA1djk2SDB6Ii8+CiAgPHBhdGggZmlsbD0iI2FkYjJhMiIgZD0iTTAgMjkxcTg3IDkgMTYyLTExdDE2OCA1IDE5MC0xMnY2N0gweiIvPgogIDxwYXRoIGZpbGw9IiNjMWMxYWMiIGQ9Ik0yNzQgMjYycTUxIDE0IDM3IDI3dDk0IDUxaC02M3EtOTAtMzEtNTctNTN0LTMwLTIweiIvPgogIDxnIGNvbG9yPSIjMzA0NjNhIj4KICAgIDx1c2UgaHJlZj0iI2ZpciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNzEgMTQ2KSBzY2FsZSgxLjQ4KSIvPjx1c2UgaHJlZj0iI2ZpciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMTI2IDE4MSkgc2NhbGUoMS4xNCkiLz4KICAgIDx1c2UgaHJlZj0iI2ZpciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDA2IDE1Mykgc2NhbGUoMS40KSIvPjx1c2UgaHJlZj0iI2ZpciIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNDU5IDE0NSkgc2NhbGUoMS41OCkiLz4KICA8L2c+CiAgPHBhdGggZD0iTTMwMyAxNTFxLTEzLTEyLTItMjJ0LTMtMTlxLTEwLTkgNC0xOSIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDRjOWIwIiBzdHJva2Utd2lkdGg9IjQiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgb3BhY2l0eT0iLjUiLz4KICA8cGF0aCBmaWxsPSIjNmQ0NzM1IiBkPSJNMjg5IDE0M2gxN3Y0MmgtMTd6Ii8+PHBhdGggZmlsbD0iI2JhYTM4OSIgZD0iTTI4NiAxNDFoMjN2NmgtMjN6Ii8+CiAgPHBhdGggZmlsbD0iIzY3NDQzMiIgZD0iTTE4NSAyMDZoMTYydjY1SDE4NXoiLz48cGF0aCBmaWxsPSIjODU1ODNlIiBkPSJNMTg1IDIwNmgxMDJ2NjNIMTg1eiIvPgogIDxwYXRoIHN0cm9rZT0iI2FkNzg1NCIgc3Ryb2tlLXdpZHRoPSIyIiBvcGFjaXR5PSIuNjgiIGQ9Ik0xODUgMjI0aDE2Mm0tMTYyIDEwaDE2Mm0tMTYyIDExaDE2Mm0tMTYyIDEwaDE2Mm0tMTYyIDEwaDE2MiIvPgogIDxwYXRoIGZpbGw9IiM0NjNhMzAiIGQ9Im0xNjggMjEzIDU5LTU4aDgxbDUzIDU4eiIvPjxwYXRoIGZpbGw9IiNkZGQ3YmQiIGQ9Im0xNjMgMjA3IDU4LTU4aDkxbDUyIDU1LTExIDQtNDgtNDhoLTgwbC01MCA0OXoiLz4KICA8cGF0aCBmaWxsPSIjNzk1MzNiIiBkPSJtMTg0IDIwOSA0OC00NSA0OCA0NXoiLz48cGF0aCBmaWxsPSIjYTk3OTU2IiBkPSJtMjE1IDE5NiAxNy0xNiAxNyAxNnoiLz4KICA8cGF0aCBmaWxsPSIjM2UzMDI2IiBkPSJNMjQzIDIyOGgyOXY0M2gtMjl6Ii8+PHBhdGggZmlsbD0iI2UxYTM2NyIgZD0iTTI0OCAyMzJoMTl2MTZoLTE5eiIvPgogIDxwYXRoIGZpbGw9IiM1NjM5MmIiIGQ9Ik0xOTkgMjIzaDMxdjI4aC0zMXptOTUgMGgzNnYyOGgtMzZ6Ii8+CiAgPHBhdGggZmlsbD0iI2ZmZDI4YSIgZD0iTTIwMyAyMjdoMjN2MjBoLTIzem05NSAwaDI4djIwaC0yOHoiLz4KICA8cGF0aCBzdHJva2U9IiM5ZDYwM2EiIHN0cm9rZS13aWR0aD0iMiIgZD0iTTIxNCAyMjd2MjBtLTExLTEwaDIzbTg2LTEwdjIwbS0xNC0xMGgyOCIvPgogIDxwYXRoIGZpbGw9IiNkOWQwYjUiIGQ9Ik0yMzMgMjcxaDQ3djVoLTQ3em0tNDQtMjFoNDN2NGgtNDN6bTEwMCAwaDQ2djRoLTQ2eiIvPgogIDxnIGNvbG9yPSIjMjQzOTJmIj48dXNlIGhyZWY9IiNmaXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIwIDE1OCkgc2NhbGUoMS45NSkiLz48dXNlIGhyZWY9IiNmaXIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDUwMCAxNTYpIHNjYWxlKDEuODgpIi8+PC9nPgogIDxwYXRoIGZpbGw9IiM1NTVhNDMiIGQ9Ik0xMjIgMjk2aDE3djRoLTE3em0yNzktMTJoMTN2M2gtMTN6bS0xNiAzMWgxOXYzaC0xOXoiLz4KICA8cGF0aCBmaWxsPSJ1cmwoI2dyYWluKSIgZD0iTTAgMGg1MjB2MzQwSDB6Ii8+Cjwvc3ZnPg==" width="520" height="340" alt="">
-        </section>
+  <div class="container">
+    <div class="topbar">
+      <button class="pill-btn" id="fireplace-btn" onclick="toggleFireplace()">
+        <span>🔥</span>
+        <span id="fireplace-status">Pejs i baggrunden: Fra</span>
+      </button>
+      <button class="pill-btn gear-btn" onclick="openModal()" title="Indlæs lydfiler">⚙️</button>
+    </div>
 
-        <section class="chart-card" aria-labelledby="chart-title">
-            <div class="chart-header">
-                <h2 id="chart-title">ELO-udvikling</h2>
-                <span class="helper" id="chartSummary">Start: 19.636 ELO</span>
-            </div>
-            <div class="chart-wrap">
-                <svg id="eloChartSvg" viewBox="0 0 760 190" role="img" aria-label="Graf over ELO-udvikling"></svg>
-            </div>
-        </section>
+    <!-- FORSIDE -->
+    <div id="home-view">
+      <header class="hero">
+        <span class="year-tag">Glædelig Jul 2026</span>
+        <h1>Til Mor, Far <em>&amp;</em> Ida</h1>
+        <p class="subtitle">Tre indpakkede musikgaver — fra Jonas</p>
+      </header>
 
-        <div class="spread">
-            <section class="journal" aria-labelledby="journal-title">
-                <h2 id="journal-title">Kampdage</h2>
-                <div id="daysContainer"></div>
-                <button id="addDayBtn" class="add-day-btn" type="button">+ Ny dag</button>
-            </section>
-            <aside class="sidebar" aria-label="ELO-mål, fokus og profil">
-                <section class="side-card">
-                    <div class="side-heading"><h2>ELO-mål</h2><strong id="goalEloDisplay">20.000</strong></div>
-                    <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="eloProgressFill"></div></div>
-                    <p class="helper" id="eloGoalHint"></p>
-                    <div id="goalEditPanel" class="edit-panel">
-                        <label class="input-group">Nyt ELO-mål
-                            <input type="number" id="goalEloInput" value="20000" min="1" step="1">
-                        </label>
-                    </div>
-                </section>
-                <section class="side-card">
-                    <h2>Fokus i kampen</h2>
-                    <div class="focus-pills">
-                        <button class="focus-pill" type="button" data-id="radar">Tjek radar og hold</button>
-                        <button class="focus-pill" type="button" data-id="jiggle">Husk jiggle peeks</button>
-                        <button class="focus-pill" type="button" data-id="nopeek">Undgå at overpeeke</button>
-                        <button class="focus-pill" type="button" data-id="angle">Én vinkel ad gangen</button>
-                    </div>
-                </section>
-                <a class="side-card profile-link" href="https://leetify.com/app/profile/76561198872881025" target="_blank" rel="noopener noreferrer">
-                    <h2>Leetify</h2><span>Åbn min profil ↗</span>
-                </a>
-            </aside>
+      <div class="gifts-grid">
+        <!-- GAVE 1: MOR -->
+        <div class="gift-package gift-mor" onclick="openGift('mor')">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <svg class="bow-svg" viewBox="0 0 100 50">
+            <path d="M50 26 C30 4, 8 10, 14 28 C18 40, 38 34, 50 26 Z" fill="#b33031"/>
+            <path d="M50 26 C70 4, 92 10, 86 28 C82 40, 62 34, 50 26 Z" fill="#9e2a2b"/>
+            <path d="M46 28 L34 48 L43 46 L50 30 Z" fill="#821f20"/>
+            <path d="M54 28 L66 48 L57 46 L50 30 Z" fill="#821f20"/>
+            <circle cx="50" cy="26" r="7" fill="#c43b3c"/>
+          </svg>
+          <div class="gift-tag">
+            <div class="tag-hole"></div>
+            <div class="tag-greeting">Glædelig jul</div>
+            <div class="tag-recipient">Til Mor</div>
+            <div class="tag-from">Fra Jonas</div>
+            <button class="open-btn">Pak gaven op</button>
+          </div>
         </div>
-        <footer class="footer-cozy">Ændringer gemmes i denne browser.</footer>
-    </main>
 
-    <script>
-        const startingElo = 19636;
-        const defaultGoal = 20000;
-        const STORAGE_KEY = 'xmasGrindData_v3';
-        const numberFormat = new Intl.NumberFormat('da-DK');
-        const signedFormat = new Intl.NumberFormat('da-DK', { signDisplay: 'exceptZero' });
+        <!-- GAVE 2: FAR -->
+        <div class="gift-package gift-far" onclick="openGift('far')">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <svg class="bow-svg" viewBox="0 0 100 50">
+            <path d="M50 26 C30 4, 8 10, 14 28 C18 40, 38 34, 50 26 Z" fill="#d9ae57"/>
+            <path d="M50 26 C70 4, 92 10, 86 28 C82 40, 62 34, 50 26 Z" fill="#c59b47"/>
+            <path d="M46 28 L34 48 L43 46 L50 30 Z" fill="#9e7930"/>
+            <path d="M54 28 L66 48 L57 46 L50 30 Z" fill="#9e7930"/>
+            <circle cx="50" cy="26" r="7" fill="#e6be6a"/>
+          </svg>
+          <div class="gift-tag">
+            <div class="tag-hole"></div>
+            <div class="tag-greeting">Glædelig jul</div>
+            <div class="tag-recipient">Til Far</div>
+            <div class="tag-from">Fra Jonas</div>
+            <button class="open-btn">Pak gaven op</button>
+          </div>
+        </div>
 
-        function formatTodayDanish() {
-            const now = new Date();
-            const day = now.getDate();
-            const months = ['jan.', 'feb.', 'mar.', 'apr.', 'maj', 'jun.', 'jul.', 'aug.', 'sep.', 'okt.', 'nov.', 'dec.'];
-            return `${day}. ${months[now.getMonth()]} ${now.getFullYear()}`;
+        <!-- GAVE 3: IDA -->
+        <div class="gift-package gift-ida" onclick="openGift('ida')">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <svg class="bow-svg" viewBox="0 0 100 50">
+            <path d="M50 26 C30 4, 8 10, 14 28 C18 40, 38 34, 50 26 Z" fill="#c94444"/>
+            <path d="M50 26 C70 4, 92 10, 86 28 C82 40, 62 34, 50 26 Z" fill="#b83b3b"/>
+            <path d="M46 28 L34 48 L43 46 L50 30 Z" fill="#8f2929"/>
+            <path d="M54 28 L66 48 L57 46 L50 30 Z" fill="#8f2929"/>
+            <circle cx="50" cy="26" r="7" fill="#db5151"/>
+          </svg>
+          <div class="gift-tag">
+            <div class="tag-hole"></div>
+            <div class="tag-greeting">Glædelig jul</div>
+            <div class="tag-recipient">Til Ida</div>
+            <div class="tag-from">Fra Jonas</div>
+            <button class="open-btn">Pak gaven op</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AFSPILNING & EJERSKABSBEVIS -->
+    <div id="player-view">
+      <div class="nav-row">
+        <button class="pill-btn" onclick="goHome()">← Tilbage til gaverne</button>
+        <div class="tabs">
+          <button class="tab-btn" id="tab-mor" onclick="openGift('mor')">Til Mor</button>
+          <button class="tab-btn" id="tab-far" onclick="openGift('far')">Til Far</button>
+          <button class="tab-btn" id="tab-ida" onclick="openGift('ida')">Til Ida</button>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <div class="track-header">
+          <div class="vinyl-cover">
+            <div class="sleeve">
+              <div class="sleeve-id" id="cov-id">JLH-2026-001</div>
+              <div class="sleeve-title" id="cov-title">Juno-60 Glow</div>
+              <div class="sleeve-footer">Jonas Linné Herskind<br>MASTER 2026</div>
+            </div>
+            <div class="disc" id="vinyl-disc"></div>
+          </div>
+
+          <div class="track-meta">
+            <div class="track-for" id="track-for">TIL MOR — FRA JONAS</div>
+            <h2 class="track-title" id="track-title">“Juno-60 Glow”</h2>
+            <p class="track-inspired" id="track-inspired">Inspireret af Roland Juno-60</p>
+            <a id="download-link" href="mor.mp3" download="Juno-60 Glow.mp3" class="pill-btn" style="text-decoration:none;">
+              ⬇ Hent lydfil
+            </a>
+          </div>
+        </div>
+
+        <div class="audio-controls">
+          <button class="play-circle" id="play-btn" onclick="togglePlay()">▶</button>
+          <div class="progress-wrap">
+            <span id="cur-time">0:00</span>
+            <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" oninput="seekAudio(this.value)">
+            <span id="dur-time">0:00</span>
+          </div>
+        </div>
+
+        <span class="section-label">Hvor lytter du lige nu?</span>
+        <div class="presets-grid">
+          <button class="preset-btn active" onclick="applyPreset('stue', this)">🛋 I stuen</button>
+          <button class="preset-btn" onclick="applyPreset('toilet', this)">🚽 På toilettet</button>
+          <button class="preset-btn" onclick="applyPreset('bil', this)">🚗 I bilen</button>
+          <button class="preset-btn" onclick="applyPreset('telefon', this)">📱 Gammel telefon</button>
+        </div>
+
+        <div class="eq-box">
+          <div class="eq-header">
+            <span class="section-label" style="margin:0;">Lydjustering (EQ)</span>
+            <button class="pill-btn" style="padding:0.3rem 0.8rem; font-size:0.75rem;" onclick="resetEQ()">Nulstil</button>
+          </div>
+          <div class="eq-sliders">
+            <div class="eq-band">
+              <label><span>Bas</span><span id="val-low">0 dB</span></label>
+              <input type="range" id="eq-low" min="-15" max="15" value="0" oninput="updateEQ()">
+            </div>
+            <div class="eq-band">
+              <label><span>Mellemtone</span><span id="val-mid">0 dB</span></label>
+              <input type="range" id="eq-mid" min="-15" max="15" value="0" oninput="updateEQ()">
+            </div>
+            <div class="eq-band">
+              <label><span>Diskant</span><span id="val-high">0 dB</span></label>
+              <input type="range" id="eq-high" min="-15" max="15" value="0" oninput="updateEQ()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EJERSKABSBEVIS -->
+      <div class="cert-header-bar">
+        <h3>Dit ejerskabsbevis</h3>
+        <button class="gold-btn" onclick="window.print()">Gem eller print bevis (PDF)</button>
+      </div>
+
+      <div class="certificate" id="certificate-print">
+        <div class="cert-border-outer">
+          <div class="cert-border-inner">
+            <div class="cert-top-meta">
+              <span>✦ ORIGINAL MASTER EDITION</span>
+              <span id="cert-reg-top">NR. JLH-2026-001 ✦</span>
+            </div>
+
+            <div class="cert-badge">OFFICIELT MUSIK- &amp; EJERSKABSCERTIFIKAT</div>
+            <div class="cert-title">EJERSKABSBEVIS</div>
+            <div class="cert-sub">Eksklusiv Juleudgivelse — 24. December 2026</div>
+
+            <p class="cert-body-text">
+              Hermed bekræftes og dokumenteres det officielt, at fuldt og uindskrænket ejerskab af nedennævnte originale musikværk overdrages til:
+            </p>
+
+            <div class="owner-box">
+              <div class="owner-name" id="cert-owner">Lone Linné Herskind</div>
+              <div class="owner-role" id="cert-role">OFFICIEL VÆRKSEJER (MOR)</div>
+            </div>
+
+            <div class="work-box">
+              <div class="work-box-label">ORIGINALT INSTRUMENTAL BEAT</div>
+              <div class="work-box-title" id="cert-work-title">“Juno-60 Glow”</div>
+              <div class="work-box-sub" id="cert-work-sub">Inspireret af Roland Juno-60 • Produceret af Jonas Linné Herskind</div>
+            </div>
+
+            <p class="cert-body-text">
+              Dette certifikat beviser, at <strong id="cert-owner-inline">Lone Linné Herskind</strong> er den enestående og retmæssige ejer af lydfilen og masterudgaven af <em id="cert-work-inline">“Juno-60 Glow”</em>, komponeret, arrangeret og produceret personligt som julegave af <strong>Jonas Linné Herskind</strong>.
+            </p>
+
+            <table class="cert-table">
+              <tr><td>VÆRKETS TITEL</td><td id="tbl-title">Juno-60 Glow</td></tr>
+              <tr><td>RETMÆSSIG EJER</td><td id="tbl-owner">Lone Linné Herskind</td></tr>
+              <tr><td>KOMPONIST &amp; PRODUCER</td><td>Jonas Linné Herskind</td></tr>
+              <tr><td>UDGIVELSESDATO</td><td>24. december 2026</td></tr>
+              <tr><td>REGISTRERINGS-ID</td><td id="tbl-id">JLH-2026-001</td></tr>
+            </table>
+
+            <div class="cert-signatures">
+              <div class="sig-block">
+                <div class="sig-script">Jonas Linné Herskind</div>
+                <div class="sig-label">PRODUCER &amp; UDSTEDER</div>
+              </div>
+              <div class="wax-seal">100% ORIGINAL MASTER BEAT JUL 2026</div>
+              <div class="sig-block">
+                <div class="sig-script" id="sig-owner">Lone Linné Herskind</div>
+                <div class="sig-label">OFFICIEL EJER</div>
+              </div>
+            </div>
+
+            <p class="cert-footer-note">
+              Certifikatet giver ubegrænset personlig brugs- og lytteret til masterfilen samt fuld ret til at afspille værket på højeste lydstyrke hele julen.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL TIL LOKALE LYDFILER -->
+  <div class="modal-backdrop" id="file-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <h3>Indlæs lydfiler</h3>
+      <p>Vælg filerne direkte fra din computer – du behøver ikke omdøbe dem, hvis du vil lytte med det samme.</p>
+      <div class="file-row">
+        <label>Til Mor (Standard: mor.mp3)</label>
+        <input type="file" accept="audio/*" onchange="loadCustomFile('mor', this)">
+      </div>
+      <div class="file-row">
+        <label>Til Far (Standard: far.mp3)</label>
+        <input type="file" accept="audio/*" onchange="loadCustomFile('far', this)">
+      </div>
+      <div class="file-row">
+        <label>Til Ida (Standard: ida.mp3)</label>
+        <input type="file" accept="audio/*" onchange="loadCustomFile('ida', this)">
+      </div>
+      <div class="file-row">
+        <label>Valgfri Pejselyd (Standard: indbygget varm pejs)</label>
+        <input type="file" accept="audio/*" onchange="loadCustomFireplace(this)">
+      </div>
+      <button class="gold-btn" style="width:100%; margin-top:0.5rem;" onclick="closeModal()">Færdig</button>
+    </div>
+  </div>
+
+  <audio id="main-audio" preload="metadata"></audio>
+  <audio id="custom-fire-audio" loop></audio>
+
+  <script>
+    const gifts = {
+      mor: {
+        short: "Mor",
+        fullName: "Lone Linné Herskind",
+        role: "OFFICIEL VÆRKSEJER (MOR)",
+        title: "Juno-60 Glow",
+        inspired: "Inspireret af Roland Juno-60",
+        regId: "JLH-2026-001",
+        file: "mor.mp3"
+      },
+      far: {
+        short: "Far",
+        fullName: "Skafte Linné Herskind",
+        role: "OFFICIEL VÆRKSEJER (FAR)",
+        title: "Stratocaster Groove",
+        inspired: "Inspireret af Fender Stratocaster",
+        regId: "JLH-2026-002",
+        file: "far.mp3"
+      },
+      ida: {
+        short: "Ida",
+        fullName: "Ida Linné Herskind",
+        role: "OFFICIEL VÆRKSEJER (IDA)",
+        title: "Winter Rhodes",
+        inspired: "Inspireret af Fender Rhodes",
+        regId: "JLH-2026-003",
+        file: "ida.mp3"
+      }
+    };
+
+    let currentGiftKey = 'mor';
+
+    // Svævende varme pejsegløder
+    const embersContainer = document.getElementById('embers');
+    for (let i = 0; i < 18; i++) {
+      const e = document.createElement('div');
+      e.className = 'ember';
+      e.style.left = Math.random() * 100 + 'vw';
+      e.style.animationDuration = (7 + Math.random() * 9) + 's';
+      e.style.animationDelay = (Math.random() * 8) + 's';
+      embersContainer.appendChild(e);
+    }
+
+    // Web Audio API: Musik + EQ
+    let audioCtx, sourceNode, lowFilter, midFilter, highFilter;
+    const audioEl = document.getElementById('main-audio');
+
+    function initAudioGraph() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      sourceNode = audioCtx.createMediaElementSource(audioEl);
+
+      lowFilter = audioCtx.createBiquadFilter();
+      lowFilter.type = 'lowshelf';
+      lowFilter.frequency.value = 220;
+
+      midFilter = audioCtx.createBiquadFilter();
+      midFilter.type = 'peaking';
+      midFilter.frequency.value = 1000;
+      midFilter.Q.value = 1;
+
+      highFilter = audioCtx.createBiquadFilter();
+      highFilter.type = 'highshelf';
+      highFilter.frequency.value = 3500;
+
+      sourceNode.connect(lowFilter);
+      lowFilter.connect(midFilter);
+      midFilter.connect(highFilter);
+      highFilter.connect(audioCtx.destination);
+    }
+
+    function updateEQ() {
+      const l = document.getElementById('eq-low').value;
+      const m = document.getElementById('eq-mid').value;
+      const h = document.getElementById('eq-high').value;
+
+      document.getElementById('val-low').textContent = l + ' dB';
+      document.getElementById('val-mid').textContent = m + ' dB';
+      document.getElementById('val-high').textContent = h + ' dB';
+
+      if (lowFilter) {
+        lowFilter.gain.value = parseFloat(l);
+        midFilter.gain.value = parseFloat(m);
+        highFilter.gain.value = parseFloat(h);
+      }
+    }
+
+    function resetEQ() {
+      document.getElementById('eq-low').value = 0;
+      document.getElementById('eq-mid').value = 0;
+      document.getElementById('eq-high').value = 0;
+      updateEQ();
+    }
+
+    function applyPreset(type, btn) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const map = {
+        stue: [2, 0, 1],
+        toilet: [-8, 4, -5],
+        bil: [6, -2, 4],
+        telefon: [-12, 7, -6]
+      };
+      const [l, m, h] = map[type];
+      document.getElementById('eq-low').value = l;
+      document.getElementById('eq-mid').value = m;
+      document.getElementById('eq-high').value = h;
+      updateEQ();
+    }
+
+    // Forbedret pejselyd uden statisk støj
+    let fireActive = false;
+    let fireNodes = [];
+    let crackleTimer = null;
+    let customFireLoaded = false;
+
+    function toggleFireplace() {
+      const btn = document.getElementById('fireplace-btn');
+      const status = document.getElementById('fireplace-status');
+      const customFire = document.getElementById('custom-fire-audio');
+
+      fireActive = !fireActive;
+
+      if (fireActive) {
+        btn.classList.add('active');
+        status.textContent = 'Pejs i baggrunden: Til';
+
+        if (customFireLoaded) {
+          customFire.volume = 0.35;
+          customFire.play();
+          return;
         }
 
-        const defaultData = {
-            checkedFocus: [],
-            days: [
-                {
-                    dayNumber: 1,
-                    date: "18. dec. 2026",
-                    wins: 5,
-                    losses: 1,
-                    games: 6,
-                    elo: "1.060",
-                    eloChange: 0,
-                    matches: [],
-                    overall: "Manglede lidt overblik over team/rader, der blev ikke jiggle peaked nok. Undgå at overpeeke. Fokuser en vinkel af gangen"
-                },
-                {
-                    dayNumber: 2,
-                    date: "19. dec. 2026",
-                    wins: 1,
-                    losses: 1,
-                    games: 2,
-                    elo: "",
-                    eloChange: -178,
-                    matches: [-178],
-                    overall: ""
-                }
-            ]
+        if (!audioCtx) initAudioGraph();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        // Blød lavfrekvent flamme-rumlen (filtreret brown noise)
+        const bufferSize = audioCtx.sampleRate * 4;
+        const brownBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = brownBuffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 2.5;
+        }
+
+        const rumbleSource = audioCtx.createBufferSource();
+        rumbleSource.buffer = brownBuffer;
+        rumbleSource.loop = true;
+
+        const lowpass = audioCtx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 115;
+
+        const rumbleGain = audioCtx.createGain();
+        rumbleGain.gain.value = 0.14;
+
+        rumbleSource.connect(lowpass);
+        lowpass.connect(rumbleGain);
+        rumbleGain.connect(audioCtx.destination);
+        rumbleSource.start();
+        fireNodes.push(rumbleSource);
+
+        // Tilfældig blød træ-knitren
+        const scheduleCrackle = () => {
+          if (!fireActive) return;
+          triggerSoftPop();
+          const nextDelay = 120 + Math.random() * 750;
+          crackleTimer = setTimeout(scheduleCrackle, nextDelay);
         };
+        scheduleCrackle();
 
-        let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultData;
-        let historyStack = [];
-        let isEditing = false;
+      } else {
+        btn.classList.remove('active');
+        status.textContent = 'Pejs i baggrunden: Fra';
+        customFire.pause();
+        clearTimeout(crackleTimer);
+        fireNodes.forEach(n => { try { n.stop(); } catch(e){} });
+        fireNodes = [];
+      }
+    }
 
-        function cloneState(obj) {
-            return JSON.parse(JSON.stringify(obj));
-        }
+    function triggerSoftPop() {
+      if (!audioCtx || !fireActive) return;
+      const now = audioCtx.currentTime;
+      const len = Math.floor(audioCtx.sampleRate * (0.008 + Math.random() * 0.014));
+      const popBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const out = popBuf.getChannelData(0);
 
-        function pushHistory() {
-            historyStack.push(cloneState(state));
-            if (historyStack.length > 30) historyStack.shift();
-            updateUndoButton();
-        }
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, 2.5);
+        out[i] = (Math.random() * 2 - 1) * env;
+      }
 
-        function updateUndoButton() {
-            const btn = document.getElementById('undoBtn');
-            if (btn) btn.disabled = historyStack.length === 0;
-        }
+      const src = audioCtx.createBufferSource();
+      src.buffer = popBuf;
 
-        function saveState() {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        }
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.value = 1100 + Math.random() * 1400;
+      bandpass.Q.value = 1.4;
 
-        function escapeHtml(value) {
-            const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
-            return String(value ?? '').replace(/[&<>"']/g, character => entities[character]);
-        }
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.015 + Math.random() * 0.045;
 
-        function parseChange(value) {
-            const text = value.trim().replace(/^−/, '-');
-            if (!/^[+-]?\d+$/.test(text)) return null;
-            const amount = Number(text);
-            return Number.isSafeInteger(amount) ? amount : null;
-        }
+      src.connect(bandpass);
+      bandpass.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(now);
+    }
 
-        function getNetChange(excludedDay) {
-            return state.days.reduce((sum, day) => day === excludedDay ? sum : sum + (day.eloChange ?? 0), 0);
-        }
+    function openGift(key) {
+      currentGiftKey = key;
+      const g = gifts[key];
 
-        function isValidDayChange(day, change) {
-            const nextTotal = startingElo + getNetChange(day) + change;
-            return Number.isSafeInteger(change) && Number.isSafeInteger(nextTotal) && nextTotal >= 0;
-        }
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('player-view').style.display = 'block';
 
-        function changeColor(change) {
-            return change > 0 ? 'win-text' : change < 0 ? 'loss-text' : 'muted';
-        }
+      document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + key).classList.add('active');
 
-        function buildChartPoints() {
-            const points = [{ label: 'Start', elo: startingElo, delta: 0 }];
-            let running = startingElo;
+      document.getElementById('cov-id').textContent = g.regId;
+      document.getElementById('cov-title').textContent = g.title;
+      document.getElementById('track-for').textContent = `TIL ${g.short.toUpperCase()} — FRA JONAS`;
+      document.getElementById('track-title').textContent = `“${g.title}”`;
+      document.getElementById('track-inspired').textContent = g.inspired;
 
-            state.days.forEach(day => {
-                if (Array.isArray(day.matches) && day.matches.length > 0) {
-                    day.matches.forEach((delta, idx) => {
-                        running += delta;
-                        points.push({
-                            label: `Dag ${day.dayNumber} (#${idx + 1})`,
-                            elo: running,
-                            delta
-                        });
-                    });
-                } else if (typeof day.eloChange === 'number' && day.eloChange !== 0) {
-                    running += day.eloChange;
-                    points.push({
-                        label: `Dag ${day.dayNumber}`,
-                        elo: running,
-                        delta: day.eloChange
-                    });
-                }
-            });
+      const dl = document.getElementById('download-link');
+      dl.href = g.file;
+      dl.download = g.title + '.mp3';
 
-            return points;
-        }
+      document.getElementById('cert-reg-top').textContent = `NR. ${g.regId} ✦`;
+      document.getElementById('cert-owner').textContent = g.fullName;
+      document.getElementById('cert-role').textContent = g.role;
+      document.getElementById('cert-work-title').textContent = `“${g.title}”`;
+      document.getElementById('cert-work-sub').textContent = `${g.inspired} • Produceret af Jonas Linné Herskind`;
+      document.getElementById('cert-owner-inline').textContent = g.fullName;
+      document.getElementById('cert-work-inline').textContent = `“${g.title}”`;
+      document.getElementById('tbl-title').textContent = g.title;
+      document.getElementById('tbl-owner').textContent = g.fullName;
+      document.getElementById('tbl-id').textContent = g.regId;
+      document.getElementById('sig-owner').textContent = g.fullName;
 
-        function renderChart() {
-            const svg = document.getElementById('eloChartSvg');
-            const summary = document.getElementById('chartSummary');
-            const points = buildChartPoints();
+      audioEl.pause();
+      audioEl.src = g.file;
+      document.getElementById('play-btn').textContent = '▶';
+      document.getElementById('vinyl-disc').classList.remove('spinning');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
 
-            const W = 760;
-            const H = 190;
-            const padL = 58;
-            const padR = 24;
-            const padT = 22;
-            const padB = 30;
-            const plotW = W - padL - padR;
-            const plotH = H - padT - padB;
+    function goHome() {
+      audioEl.pause();
+      document.getElementById('play-btn').textContent = '▶';
+      document.getElementById('vinyl-disc').classList.remove('spinning');
+      document.getElementById('player-view').style.display = 'none';
+      document.getElementById('home-view').style.display = 'block';
+    }
 
-            const values = points.map(p => p.elo);
-            const rawMin = Math.min(...values);
-            const rawMax = Math.max(...values);
-            const spread = Math.max(120, rawMax - rawMin);
-            const minVal = Math.floor((rawMin - spread * 0.2) / 10) * 10;
-            const maxVal = Math.ceil((rawMax + spread * 0.2) / 10) * 10;
+    function togglePlay() {
+      initAudioGraph();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
 
-            const xAt = i => points.length === 1
-                ? padL + plotW / 2
-                : padL + (i / (points.length - 1)) * plotW;
-            const yAt = val => padT + ((maxVal - val) / (maxVal - minVal || 1)) * plotH;
-
-            let gridHtml = '';
-            const steps = 3;
-            for (let s = 0; s <= steps; s++) {
-                const val = Math.round(minVal + ((maxVal - minVal) * s) / steps);
-                const y = yAt(val).toFixed(1);
-                gridHtml += `
-                    <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#313b2f" stroke-width="1" />
-                    <text x="${padL - 8}" y="${Number(y) + 4}" fill="#c2c1ad" font-size="11" text-anchor="end">${numberFormat.format(val)}</text>
-                `;
-            }
-
-            const startY = yAt(startingElo).toFixed(1);
-            gridHtml += `<line x1="${padL}" y1="${startY}" x2="${W - padR}" y2="${startY}" stroke="#646046" stroke-width="1" stroke-dasharray="4 4" />`;
-
-            const coords = points.map((p, i) => ({
-                x: xAt(i),
-                y: yAt(p.elo),
-                ...p
-            }));
-
-            let pathHtml = '';
-            if (coords.length > 1) {
-                const d = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
-                const areaD = `${d} L ${coords.at(-1).x.toFixed(1)} ${(H - padB).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(H - padB).toFixed(1)} Z`;
-                pathHtml = `
-                    <defs>
-                        <linearGradient id="eloAreaGrad" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="0%" stop-color="#f4c98e" stop-opacity="0.28" />
-                            <stop offset="100%" stop-color="#f4c98e" stop-opacity="0.0" />
-                        </linearGradient>
-                    </defs>
-                    <path d="${areaD}" fill="url(#eloAreaGrad)" />
-                    <path d="${d}" fill="none" stroke="#f4c98e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-                `;
-            }
-
-            let dotsHtml = '';
-            coords.forEach((c, i) => {
-                const dotColor = i === 0 ? '#f4c98e' : c.delta > 0 ? '#b7d299' : c.delta < 0 ? '#f0a28e' : '#f4c98e';
-                const showLabel = coords.length <= 12 || i === 0 || i === coords.length - 1 || i % Math.ceil(coords.length / 8) === 0;
-                const valLabel = (i === 0 || i === coords.length - 1 || coords.length <= 8)
-                    ? `<text x="${c.x.toFixed(1)}" y="${(c.y - 9).toFixed(1)}" fill="#fbefda" font-size="11" font-weight="700" text-anchor="middle">${numberFormat.format(c.elo)}</text>`
-                    : '';
-                const xLabel = showLabel
-                    ? `<text x="${c.x.toFixed(1)}" y="${H - 8}" fill="#c2c1ad" font-size="10.5" text-anchor="middle">${escapeHtml(c.label)}</text>`
-                    : '';
-                dotsHtml += `
-                    <g>
-                        <title>${escapeHtml(c.label)}: ${numberFormat.format(c.elo)} ELO${c.delta !== 0 ? ` (${signedFormat.format(c.delta)})` : ''}</title>
-                        <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="4.5" fill="${dotColor}" stroke="#1d251f" stroke-width="2" />
-                        ${valLabel}
-                        ${xLabel}
-                    </g>
-                `;
-            });
-
-            svg.innerHTML = gridHtml + pathHtml + dotsHtml;
-
-            const current = coords.at(-1).elo;
-            const high = Math.max(...values);
-            const low = Math.min(...values);
-            summary.textContent = `Bund: ${numberFormat.format(low)} · Top: ${numberFormat.format(high)} · Nu: ${numberFormat.format(current)}`;
-        }
-
-        function updateElo() {
-            const change = getNetChange();
-            const total = startingElo + change;
-            const goal = state.overallGoal ?? defaultGoal;
-            document.getElementById('currentEloDisplay').textContent = numberFormat.format(total);
-            const net = document.getElementById('eloNetDisplay');
-            net.textContent = change === 0 ? '±0 siden start' : `${signedFormat.format(change)} siden start`;
-            net.className = `elo-net ${changeColor(change)}`;
-            document.getElementById('goalEloDisplay').textContent = numberFormat.format(goal);
-            document.getElementById('eloGoalHint').textContent = total >= goal ? 'Mål nået' : `${numberFormat.format(goal - total)} ELO tilbage`;
-            document.getElementById('eloProgressFill').style.width = `${Math.min(100, total / goal * 100)}%`;
-            renderChart();
-        }
-
-        function renderFocusPills() {
-            document.querySelectorAll('.focus-pill').forEach(pill => {
-                const checked = state.checkedFocus.includes(pill.dataset.id);
-                pill.classList.toggle('checked', checked);
-                pill.setAttribute('aria-pressed', String(checked));
-            });
-        }
-
-        function renderDays() {
-            const container = document.getElementById('daysContainer');
-            container.innerHTML = '';
-
-            state.days.forEach((day, index) => {
-                const hasResults = [day.wins, day.losses, day.games].some(value => value != null && value !== '');
-                const hasChange = typeof day.eloChange === 'number' && (day.eloChange !== 0 || hasResults);
-                const hasStats = hasResults || Boolean(day.elo) || hasChange;
-                const statusHtml = hasStats
-                    ? `<span class="status-pill">Registreret</span>`
-                    : `<span class="status-pill waiting">Ingen tal endnu</span>`;
-
-                const wlHtml = day.wins !== "" || day.losses !== ""
-                    ? `<span class="win-text">${escapeHtml(day.wins || 0)} W</span><span class="loss-text">− ${escapeHtml(day.losses || 0)} L</span>`
-                    : `<span class="muted">—</span>`;
-
-                const gamesHtml = day.games !== "" ? escapeHtml(day.games) : `<span class="muted">—</span>`;
-                const eloHtml = hasChange ? `<span class="${changeColor(day.eloChange)}">${signedFormat.format(day.eloChange)}</span>` : `<span class="muted">—</span>`;
-
-                const overallHtml = day.overall && day.overall.trim() !== ""
-                    ? `<div class="overall-box">
-                           <div class="overall-header eyebrow">Kampnoter</div>
-                           <div class="overall-text">${escapeHtml(day.overall)}</div>
-                       </div>`
-                    : '';
-
-                const card = document.createElement('article');
-                card.className = 'day-card';
-                card.innerHTML = `
-                    <div class="day-header">
-                        <div class="day-title-group">
-                            <h3 class="day-title">Dag ${escapeHtml(day.dayNumber)}</h3>
-                            ${day.date ? `<span class="day-date">${escapeHtml(day.date)}</span>` : ''}
-                        </div>
-                        ${statusHtml}
-                    </div>
-                    <div class="stats-grid">
-                        <div class="stat-box">
-                            <div class="stat-label">Sejre / nederlag</div>
-                            <div class="stat-value">${wlHtml}</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-label">Kampe</div>
-                            <div class="stat-value">${gamesHtml}</div>
-                        </div>
-                        <div class="stat-box">
-                            <div class="stat-label">ELO-ændring</div>
-                            <div class="stat-value">${eloHtml}</div>
-                        </div>
-                    </div>
-                    ${day.elo ? `<p class="helper">Tidligere noteret ELO: ${escapeHtml(day.elo)}</p>` : ''}
-                    ${overallHtml}
-
-                    <div class="edit-panel ${isEditing ? 'visible' : ''}">
-                        <div class="edit-row">
-                            <label class="input-group">Sejre
-                                <input type="number" data-idx="${index}" data-field="wins" value="${escapeHtml(day.wins)}">
-                            </label>
-                            <label class="input-group">Nederlag
-                                <input type="number" data-idx="${index}" data-field="losses" value="${escapeHtml(day.losses)}">
-                            </label>
-                            <label class="input-group">Kampe
-                                <input type="number" data-idx="${index}" data-field="games" value="${escapeHtml(day.games)}">
-                            </label>
-                            <label class="input-group">ELO-ændring
-                                <input type="text" autocomplete="off" data-idx="${index}" data-field="eloChange" value="${typeof day.eloChange === 'number' ? escapeHtml(day.eloChange) : ''}" placeholder="+125 / -80" aria-describedby="elo-error-${index}">
-                            </label>
-                        </div>
-                        <p id="elo-error-${index}" class="edit-error" role="status" hidden></p>
-                        <label class="input-group">Kampnoter
-                            <textarea rows="2" data-idx="${index}" data-field="overall">${escapeHtml(day.overall)}</textarea>
-                        </label>
-                    </div>
-                `;
-                container.appendChild(card);
-            });
-
-            container.querySelectorAll('input, textarea').forEach(el => {
-                el.addEventListener('input', (e) => {
-                    const idx = parseInt(e.target.getAttribute('data-idx'), 10);
-                    const field = e.target.getAttribute('data-field');
-                    const day = state.days[idx];
-                    const value = e.target.value;
-                    if (field === 'eloChange') {
-                        const empty = value.trim() === '';
-                        const change = empty ? 0 : parseChange(value);
-                        const valid = change !== null && isValidDayChange(day, change);
-                        const error = document.getElementById(`elo-error-${idx}`);
-                        e.target.setAttribute('aria-invalid', String(!valid));
-                        error.textContent = valid ? '' : 'Skriv et helt tal, der ikke gør din samlede ELO negativ.';
-                        error.hidden = valid;
-                        if (!valid) return;
-                        if (empty) {
-                            delete day.eloChange;
-                            day.matches = [];
-                        } else {
-                            day.eloChange = change;
-                            day.matches = [change];
-                        }
-                    } else {
-                        day[field] = value;
-                        if (field === 'wins' || field === 'losses') {
-                            const w = Number(day.wins) || 0;
-                            const l = Number(day.losses) || 0;
-                            day.games = (day.wins === '' && day.losses === '') ? '' : w + l;
-                            const gamesInput = container.querySelector(`input[data-idx="${idx}"][data-field="games"]`);
-                            if (gamesInput) gamesInput.value = day.games;
-                        }
-                    }
-                    saveState();
-                    updateElo();
-                });
-            });
-
-            updateElo();
-        }
-
-        const eloForm = document.getElementById('eloForm');
-        const eloChangeInput = document.getElementById('eloChangeInput');
-        const eloFeedback = document.getElementById('eloFeedback');
-        const undoBtn = document.getElementById('undoBtn');
-
-        eloChangeInput.addEventListener('input', () => {
-            eloChangeInput.removeAttribute('aria-invalid');
-            eloFeedback.textContent = '';
+      if (audioEl.paused) {
+        audioEl.play().then(() => {
+          document.getElementById('play-btn').textContent = '⏸';
+          document.getElementById('vinyl-disc').classList.add('spinning');
+        }).catch(() => {
+          alert('Lydfilen blev ikke fundet. Klik på tandhjulet ⚙️ øverst for at vælge lydfilen fra din computer.');
         });
+      } else {
+        audioEl.pause();
+        document.getElementById('play-btn').textContent = '▶';
+        document.getElementById('vinyl-disc').classList.remove('spinning');
+      }
+    }
 
-        eloForm.addEventListener('submit', event => {
-            event.preventDefault();
-            const day = state.days.at(-1);
-            const amount = parseChange(eloChangeInput.value);
-            const change = (day.eloChange ?? 0) + (amount ?? 0);
-            if (amount === null || amount === 0 || !isValidDayChange(day, change)) {
-                eloChangeInput.setAttribute('aria-invalid', 'true');
-                eloFeedback.classList.add('error');
-                eloFeedback.textContent = 'Skriv fx +125 eller -110. Samlet ELO kan ikke komme under 0.';
-                return;
-            }
+    audioEl.addEventListener('timeupdate', () => {
+      if (!audioEl.duration) return;
+      const pct = (audioEl.currentTime / audioEl.duration) * 100;
+      document.getElementById('seek-bar').value = pct;
+      document.getElementById('cur-time').textContent = formatTime(audioEl.currentTime);
+      document.getElementById('dur-time').textContent = formatTime(audioEl.duration);
+    });
 
-            pushHistory();
+    audioEl.addEventListener('ended', () => {
+      document.getElementById('play-btn').textContent = '▶';
+      document.getElementById('vinyl-disc').classList.remove('spinning');
+    });
 
-            day.eloChange = change;
-            if (!Array.isArray(day.matches)) day.matches = [];
-            day.matches.push(amount);
+    function seekAudio(val) {
+      if (!audioEl.duration) return;
+      audioEl.currentTime = (val / 100) * audioEl.duration;
+    }
 
-            const currentWins = Number(day.wins) || 0;
-            const currentLosses = Number(day.losses) || 0;
-            if (amount > 0) {
-                day.wins = currentWins + 1;
-                day.losses = day.losses === '' ? 0 : currentLosses;
-            } else {
-                day.wins = day.wins === '' ? 0 : currentWins;
-                day.losses = currentLosses + 1;
-            }
-            day.games = Number(day.wins) + Number(day.losses);
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
 
-            saveState();
-            renderDays();
-            eloFeedback.classList.remove('error');
-            const resultLabel = amount > 0 ? '1 Win' : '1 Loss';
-            eloFeedback.textContent = `${signedFormat.format(amount)} ELO og ${resultLabel} registreret på Dag ${day.dayNumber}.`;
-            eloForm.reset();
-            eloChangeInput.removeAttribute('aria-invalid');
-            eloChangeInput.focus();
-        });
-
-        undoBtn.addEventListener('click', () => {
-            if (historyStack.length === 0) return;
-            state = historyStack.pop();
-            updateUndoButton();
-            saveState();
-            renderDays();
-            renderFocusPills();
-            eloFeedback.classList.remove('error');
-            eloFeedback.textContent = 'Sidste handling blev fortrudt — alle tal, kampe og grafen er sat tilbage.';
-            eloChangeInput.focus();
-        });
-
-        document.querySelectorAll('.focus-pill').forEach(pill => {
-            pill.addEventListener('click', () => {
-                const id = pill.getAttribute('data-id');
-                if (state.checkedFocus.includes(id)) {
-                    state.checkedFocus = state.checkedFocus.filter(item => item !== id);
-                } else {
-                    state.checkedFocus.push(id);
-                }
-                saveState();
-                renderFocusPills();
-            });
-        });
-
-        const toggleBtn = document.getElementById('toggleEditBtn');
-        const goalEditPanel = document.getElementById('goalEditPanel');
-        const addDayBtn = document.getElementById('addDayBtn');
-
-        toggleBtn.addEventListener('click', () => {
-            const invalidChange = document.querySelector('#daysContainer input[aria-invalid="true"]');
-            if (isEditing && invalidChange) {
-                invalidChange.focus();
-                return;
-            }
-            isEditing = !isEditing;
-            toggleBtn.textContent = isEditing ? 'Gem og luk' : 'Rediger tal';
-            toggleBtn.classList.toggle('active', isEditing);
-            toggleBtn.setAttribute('aria-pressed', String(isEditing));
-            goalEditPanel.classList.toggle('visible', isEditing);
-            renderDays();
-        });
-
-        const goalInput = document.getElementById('goalEloInput');
-        goalInput.value = state.overallGoal ?? defaultGoal;
-        goalInput.addEventListener('input', (e) => {
-            if (!e.target.validity.valid || !Number.isSafeInteger(e.target.valueAsNumber)) return;
-            state.overallGoal = e.target.valueAsNumber;
-            saveState();
-            updateElo();
-        });
-
-        addDayBtn.addEventListener('click', () => {
-            pushHistory();
-            const nextNum = state.days.length + 1;
-            state.days.push({
-                dayNumber: nextNum,
-                date: formatTodayDanish(),
-                wins: "",
-                losses: "",
-                games: "",
-                eloChange: 0,
-                matches: [],
-                overall: ""
-            });
-            saveState();
-            renderDays();
-            eloFeedback.classList.remove('error');
-            eloFeedback.textContent = `Dag ${nextNum} (${formatTodayDanish()}) er oprettet og klar til nye kampe.`;
-            eloChangeInput.focus();
-        });
-
-        renderFocusPills();
-        renderDays();
-        updateUndoButton();
-    </script>
+    function openModal() {
+      document.getElementById('file-modal').style.display = 'flex';
+    }
+    function closeModal() {
+      document.getElementById('file-modal').style.display = 'none';
+    }
+    function loadCustomFile(key, input) {
+      if (input.files && input.files[0]) {
+        gifts[key].file = URL.createObjectURL(input.files[0]);
+        if (currentGiftKey === key) openGift(key);
+      }
+    }
+    function loadCustomFireplace(input) {
+      if (input.files && input.files[0]) {
+        document.getElementById('custom-fire-audio').src = URL.createObjectURL(input.files[0]);
+        customFireLoaded = true;
+        if (fireActive) {
+          toggleFireplace();
+          toggleFireplace();
+        }
+      }
+    }
+  </script>
 </body>
 </html>
