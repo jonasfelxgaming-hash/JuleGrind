@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Til Mor, Far &amp; Ida — Fra Jonas</title>
+  <style>
+    :root {
+      --bg-dark: #150e0a;
+      --bg-warm: #24160e;
+      --card-bg: #1e140e;
+      --cream: #f5efe6;
+      --cream-muted: #c8b9a6;
+      --gold: #d4a359;
+      --gold-dim: rgba(212, 163, 89, 0.25);
+      --paper: #faf5ec;
+      --ink: #241911;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg-dark);
+      color: var(--cream);
+      min-height: 100vh;
+      overflow-x: hidden;
+      position: relative;
+      background-image: 
+        radial-gradient(ellipse at 50% 0%, rgba(212, 140, 65, 0.24) 0%, rgba(36, 22, 14, 0.65) 48%, rgba(16, 10, 7, 1) 92%),
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.012) 0px, rgba(255,255,255,0.012) 1px, transparent 1px, transparent 14px);
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 50;
+      opacity: 0.035;
+      background-image: radial-gradient(rgba(255, 235, 205, 0.4) 1px, transparent 0);
+      background-size: 3px 3px;
+    }
+
+    .embers {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+    .ember {
+      position: absolute;
+      bottom: -10px;
+      width: 4px;
+      height: 4px;
+      background: #ff9d3b;
+      border-radius: 50%;
+      box-shadow: 0 0 8px #ff7b00;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8); opacity: 0; }
+      20% { opacity: 0.65; }
+      80% { opacity: 0.3; }
+      100% { transform: translateY(-90vh) translateX(25px) scale(0.3); opacity: 0; }
+    }
+
+    .container {
+      max-width: 1020px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 5rem;
+      position: relative;
+      z-index: 2;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2.2rem;
+    }
+
+    .pill-btn {
+      background: rgba(38, 24, 16, 0.85);
+      border: 1px solid rgba(212, 163, 89, 0.28);
+      color: var(--cream);
+      padding: 0.55rem 1.15rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: all 0.25s ease;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--gold);
+      background: rgba(58, 37, 24, 0.95);
+    }
+
+    .pill-btn.active {
+      background: rgba(212, 130, 50, 0.25);
+      border-color: #f0a44b;
+      box-shadow: 0 0 18px rgba(240, 164, 75, 0.25);
+    }
+
+    .gear-btn {
+      padding: 0.55rem 0.8rem;
+      opacity: 0.7;
+    }
+    .gear-btn:hover {
+      opacity: 1;
+    }
+
+    header.hero {
+      text-align: center;
+      margin-bottom: 3.2rem;
+    }
+
+    .sender-frame {
+      display: inline-block;
+      background: var(--paper);
+      padding: 8px 8px 22px 8px;
+      border-radius: 6px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.65);
+      transform: rotate(-3deg);
+      margin-bottom: 1.2rem;
+      border: 1px solid #e2d5c1;
+    }
+
+    .sender-avatar {
+      width: 110px;
+      height: 110px;
+      border-radius: 3px;
+      object-fit: cover;
+      display: block;
+    }
+
+    .sender-caption {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 0.78rem;
+      color: #5c452e;
+      margin-top: 6px;
+    }
+
+    .year-tag {
+      font-size: 0.75rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.65rem;
+      display: block;
+    }
+
+    h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(2.5rem, 5vw, 3.8rem);
+      font-weight: 600;
+      color: var(--cream);
+      line-height: 1.12;
+      margin-bottom: 0.65rem;
+      text-shadow: 0 4px 24px rgba(0,0,0,0.5);
+    }
+
+    h1 em {
+      font-style: italic;
+      color: var(--gold);
+      font-weight: 400;
+    }
+
+    .subtitle {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.25rem;
+      color: var(--cream-muted);
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 2.2rem;
+      padding: 1rem 0.5rem;
+    }
+
+    .gift-package {
+      position: relative;
+      border-radius: 18px;
+      padding: 2.2rem 1.5rem 1.8rem;
+      text-align: center;
+      cursor: pointer;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+      box-shadow: 0 18px 38px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .gift-mor {
+      background: linear-gradient(145deg, #243b2c 0%, #16261c 100%);
+      transform: rotate(-1.4deg);
+      --ribbon: #9e2a2b;
+      --ribbon-dark: #6e1a1b;
+    }
+
+    .gift-far {
+      background: linear-gradient(145deg, #4a1c1d 0%, #2b0f10 100%);
+      transform: rotate(0.9deg) translateY(-4px);
+      --ribbon: #c59b47;
+      --ribbon-dark: #8c6a27;
+    }
+
+    .gift-ida {
+      background: linear-gradient(145deg, #1f2d42 0%, #121b29 100%);
+      transform: rotate(-0.8deg);
+      --ribbon: #b83b3b;
+      --ribbon-dark: #7d2222;
+    }
+
+    .gift-package:hover {
+      transform: rotate(0deg) translateY(-8px) scale(1.02);
+      box-shadow: 0 26px 48px rgba(0, 0, 0, 0.7), 0 0 25px rgba(212, 163, 89, 0.18);
+    }
+
+    .ribbon-v {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 22px;
+      transform: translateX(-50%);
+      background: linear-gradient(90deg, var(--ribbon-dark), var(--ribbon), var(--ribbon-dark));
+      box-shadow: 0 0 12px rgba(0,0,0,0.45);
+      z-index: 1;
+    }
+
+    .ribbon-h {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 34px;
+      height: 20px;
+      background: linear-gradient(180deg, var(--ribbon-dark), var(--ribbon), var(--ribbon-dark));
+      box-shadow: 0 4px 10px rgba(0,0,0,0.4);
+      z-index: 1;
+    }
+
+    .bow-svg {
+      position: relative;
+      z-index: 3;
+      width: 84px;
+      height: 44px;
+      margin: -14px auto 8px;
+      filter: drop-shadow(0 4px 6px rgba(0,0,0,0.5));
+    }
+
+    .gift-tag {
+      position: relative;
+      z-index: 2;
+      background: var(--paper);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 1.5rem 1.2rem 1.4rem;
+      margin-top: 0.25rem;
+      box-shadow: 0 10px 24px rgba(0,0,0,0.4);
+      border: 1px solid #e2d5c1;
+      background-image: radial-gradient(rgba(160, 130, 95, 0.08) 1px, transparent 0);
+      background-size: 14px 14px;
+    }
+
+    .tag-hole {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: #2b1d14;
+      border: 2px solid #c5a87e;
+      margin: -0.6rem auto 0.75rem;
+      box-shadow: inset 0 1px 3px rgba(0,0,0,0.6);
+    }
+
+    .tag-greeting {
+      font-size: 0.68rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: #8c6d46;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+    }
+
+    .tag-recipient {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.05rem;
+      font-weight: 700;
+      color: #1f140d;
+      line-height: 1.1;
+      margin-bottom: 0.25rem;
+    }
+
+    .tag-from {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.05rem;
+      color: #6b533b;
+      margin-bottom: 1.2rem;
+    }
+
+    .open-btn {
+      background: #8f2424;
+      color: #fffaf2;
+      border: none;
+      padding: 0.6rem 1.35rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+      box-shadow: 0 4px 12px rgba(143, 36, 36, 0.35);
+    }
+
+    .gift-package:hover .open-btn {
+      background: #a82b2b;
+      transform: scale(1.04);
+    }
+
+    #player-view {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .tab-btn {
+      background: rgba(38, 24, 16, 0.7);
+      border: 1px solid rgba(212, 163, 89, 0.2);
+      color: var(--cream-muted);
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn.active {
+      background: var(--gold);
+      color: #1a1008;
+      font-weight: 600;
+      border-color: var(--gold);
+    }
+
+    .studio-card {
+      background: linear-gradient(180deg, rgba(36, 23, 15, 0.92), rgba(24, 15, 10, 0.96));
+      border: 1px solid rgba(212, 163, 89, 0.22);
+      border-radius: 20px;
+      padding: 2rem;
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.6);
+      margin-bottom: 2.5rem;
+    }
+
+    .track-header {
+      display: flex;
+      align-items: center;
+      gap: 2.4rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.75rem;
+    }
+
+    .vinyl-cover {
+      position: relative;
+      width: 152px;
+      height: 152px;
+      flex-shrink: 0;
+    }
+
+    .sleeve {
+      position: relative;
+      z-index: 2;
+      width: 148px;
+      height: 148px;
+      background: linear-gradient(135deg, #2b1d12, #140c07);
+      border: 1.5px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      box-shadow: 6px 8px 20px rgba(0,0,0,0.65);
+    }
+
+    .sleeve-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .sleeve-overlay {
+      position: relative;
+      z-index: 2;
+      background: linear-gradient(to top, rgba(15, 9, 5, 0.92) 0%, rgba(15, 9, 5, 0.45) 60%, transparent 100%);
+      padding: 0.55rem 0.65rem;
+    }
+
+    .sleeve-id {
+      font-size: 0.52rem;
+      letter-spacing: 0.12em;
+      color: var(--gold);
+      text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+    }
+
+    .sleeve-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 0.95rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: #fff;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.9);
+    }
+
+    .disc {
+      position: absolute;
+      top: 12px;
+      right: -36px;
+      width: 128px;
+      height: 128px;
+      border-radius: 50%;
+      background: radial-gradient(circle, var(--gold) 0%, var(--gold) 16%, #111 17%, #222 45%, #111 65%, #262626 100%);
+      border: 1px solid #333;
+      z-index: 1;
+      transition: transform 0.6s ease;
+    }
+
+    .disc.spinning {
+      animation: spin 4s linear infinite;
+    }
+
+    @keyframes spin {
+      100% { transform: rotate(360deg); }
+    }
+
+    .track-meta {
+      margin-left: 1.4rem;
+    }
+
+    .track-for {
+      font-size: 0.75rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+
+    .track-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.15rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .track-inspired {
+      color: var(--cream-muted);
+      font-size: 0.92rem;
+      margin-bottom: 1rem;
+    }
+
+    .audio-controls {
+      background: rgba(15, 9, 6, 0.6);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .play-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--gold);
+      color: #1a1008;
+      border: none;
+      font-size: 1.1rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .progress-wrap {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--cream-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      accent-color: var(--gold);
+      cursor: pointer;
+    }
+
+    #seek-bar {
+      flex: 1;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--cream-muted);
+      margin-bottom: 0.75rem;
+      display: block;
+    }
+
+    .presets-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .preset-btn {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.09);
+      color: var(--cream);
+      padding: 0.75rem;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .preset-btn.active {
+      border-color: var(--gold);
+      background: rgba(212, 163, 89, 0.14);
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .eq-box {
+      background: rgba(15, 9, 6, 0.5);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 14px;
+      padding: 1.25rem;
+    }
+
+    .eq-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .eq-sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .eq-band label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--cream-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .eq-band input {
+      width: 100%;
+    }
+
+    .cert-header-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .cert-header-bar h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.45rem;
+    }
+
+    .gold-btn {
+      background: var(--gold);
+      color: #1c1108;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+
+    .certificate {
+      background: #fdfaf3;
+      color: #1e1610;
+      padding: 1.25rem;
+      border-radius: 4px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+    }
+
+    .cert-border-outer {
+      border: 2px solid #b58d3d;
+      padding: 6px;
+    }
+
+    .cert-border-inner {
+      border: 1px solid #d4b87a;
+      padding: 2.5rem 2rem;
+      text-align: center;
+    }
+
+    .cert-top-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: #8a6d3b;
+      margin-bottom: 1.5rem;
+    }
+
+    .cert-badge {
+      display: inline-block;
+      border: 1px solid #c9a65b;
+      padding: 0.3rem 0.9rem;
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      color: #7a5c29;
+      margin-bottom: 0.9rem;
+    }
+
+    .cert-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 2.4rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      margin-bottom: 0.2rem;
+    }
+
+    .cert-sub {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.1rem;
+      color: #6e583b;
+      margin-bottom: 1.25rem;
+    }
+
+    .cert-body-text {
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: #3b2e22;
+    }
+
+    .owner-box {
+      background: #f4ecdc;
+      border: 1px solid #dfcfa9;
+      padding: 1.1rem;
+      max-width: 540px;
+      margin: 0 auto 1.25rem;
+    }
+
+    .owner-name {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.85rem;
+      font-weight: 700;
+    }
+
+    .owner-role {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      color: #8a6d3b;
+      margin-top: 0.2rem;
+    }
+
+    .work-box {
+      background: #1d1510;
+      color: #faf5ec;
+      padding: 1.35rem;
+      max-width: 540px;
+      margin: 0 auto 1.5rem;
+    }
+
+    .work-box-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.2em;
+      color: var(--gold);
+      margin-bottom: 0.35rem;
+    }
+
+    .work-box-title {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.85rem;
+      font-weight: 600;
+      margin-bottom: 0.25rem;
+    }
+
+    .work-box-sub {
+      font-size: 0.78rem;
+      color: #c8b9a6;
+    }
+
+    .cert-table {
+      width: 100%;
+      max-width: 540px;
+      margin: 0 auto 2rem;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.85rem;
+    }
+
+    .cert-table td {
+      padding: 0.6rem 0.75rem;
+      border-bottom: 1px solid #e6dcc8;
+    }
+
+    .cert-table td:first-child {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: #8a6d3b;
+      width: 42%;
+    }
+
+    .cert-signatures {
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      max-width: 540px;
+      margin: 0 auto 1.5rem;
+      gap: 1rem;
+    }
+
+    .sig-block {
+      text-align: center;
+    }
+
+    .sig-script {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-size: 1.35rem;
+      border-bottom: 1px solid #b8a582;
+      padding: 0 1rem 0.25rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .sig-label {
+      font-size: 0.62rem;
+      letter-spacing: 0.16em;
+      color: #7a6344;
+    }
+
+    .wax-seal {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #a82828, #691212);
+      color: #f7e6c4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.52rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-align: center;
+      padding: 6px;
+      border: 2px dashed rgba(247, 230, 196, 0.45);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .cert-footer-note {
+      font-size: 0.72rem;
+      color: #7a6852;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 6, 4, 0.82);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .modal-card {
+      background: #23160e;
+      border: 1px solid rgba(212, 163, 89, 0.35);
+      border-radius: 18px;
+      padding: 1.75rem;
+      max-width: 460px;
+      width: 100%;
+    }
+
+    .modal-card h3 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 1.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .modal-card p {
+      font-size: 0.85rem;
+      color: var(--cream-muted);
+      margin-bottom: 1.25rem;
+      line-height: 1.5;
+    }
+
+    .file-row {
+      margin-bottom: 0.9rem;
+      background: rgba(0,0,0,0.25);
+      padding: 0.75rem;
+      border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+
+    .file-row label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 0.35rem;
+      color: var(--gold);
+    }
+
+    .file-row input[type="file"] {
+      font-size: 0.8rem;
+      color: var(--cream);
+      width: 100%;
+    }
+
+    @media print {
+      body * { visibility: hidden; }
+      #certificate-print, #certificate-print * { visibility: visible; }
+      #certificate-print {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        box-shadow: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="embers" id="embers"></div>
+
+  <div class="container">
+    <div class="topbar">
+      <button class="pill-btn" id="fireplace-btn" onclick="toggleFireplace()">
+        <span>🔥</span>
+        <span id="fireplace-status">Pejs i baggrunden: Fra</span>
+      </button>
+      <button class="pill-btn gear-btn" onclick="openModal()" title="Indlæs lydfiler">⚙️</button>
+    </div>
+
+    <div id="home-view">
+      <header class="hero">
+        <div class="sender-frame" id="sender-frame">
+          <img src="Jonas.jpg" alt="Jonas" class="sender-avatar" onerror="document.getElementById('sender-frame').style.display='none'">
+          <div class="sender-caption">Fra Jonas</div>
+        </div>
+        <span class="year-tag">Glædelig Jul 2026</span>
+        <h1>Til Mor, Far <em>&amp;</em> Ida</h1>
+        <p class="subtitle">Tre indpakkede musikgaver — fra Jonas</p>
+      </header>
+
+      <div class="gifts-grid">
+        <div class="gift-package gift-mor" onclick="openGift('mor')">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <svg class="bow-svg" viewBox="0 0 100 50">
+            <path d="M50 26 C30 4, 8 10, 14 28 C18 40, 38 34, 50 26 Z" fill="#b33031"/>
+            <path d="M50 26 C70 4, 92 10, 86 28 C82 40, 62 34, 50 26 Z" fill="#9e2a2b"/>
+            <path d="M46 28 L34 48 L43 46 L50 30 Z" fill="#821f20"/>
+            <path d="M54 28 L66 48 L57 46 L50 30 Z" fill="#821f20"/>
+            <circle cx="50" cy="26" r="7" fill="#c43b3c"/>
+          </svg>
+          <div class="gift-tag">
+            <div class="tag-hole"></div>
+            <div class="tag-greeting">Glædelig jul</div>
+            <div class="tag-recipient">Til Mor</div>
+            <div class="tag-from">Fra Jonas</div>
+            <button class="open-btn">Pak gaven op</button>
+          </div>
+        </div>
+
+        <div class="gift-package gift-far" onclick="openGift('far')">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <svg class="bow-svg" viewBox="0 0 100 50">
+            <path d="M50 26 C30 4, 8 10, 14 28 C18 40, 38 34, 50 26 Z" fill="#d9ae57"/>
+            <path d="M50 26 C70 4, 92 10, 86 28 C82 40, 62 34, 50 26 Z" fill="#c59b47"/>
+            <path d="M46 28 L34 48 L43 46 L50 30 Z" fill="#9e7930"/>
+            <path d="M54 28 L66 48 L57 46 L50 30 Z" fill="#9e7930"/>
+            <circle cx="50" cy="26" r="7" fill="#e6be6a"/>
+          </svg>
+          <div class="gift-tag">
+            <div class="tag-hole"></div>
+            <div class="tag-greeting">Glædelig jul</div>
+            <div class="tag-recipient">Til Far</div>
+            <div class="tag-from">Fra Jonas</div>
+            <button class="open-btn">Pak gaven op</button>
+          </div>
+        </div>
+
+        <div class="gift-package gift-ida" onclick="openGift('ida')">
+          <div class="ribbon-v"></div>
+          <div class="ribbon-h"></div>
+          <svg class="bow-svg" viewBox="0 0 100 50">
+            <path d="M50 26 C30 4, 8 10, 14 28 C18 40, 38 34, 50 26 Z" fill="#c94444"/>
+            <path d="M50 26 C70 4, 92 10, 86 28 C82 40, 62 34, 50 26 Z" fill="#b83b3b"/>
+            <path d="M46 28 L34 48 L43 46 L50 30 Z" fill="#8f2929"/>
+            <path d="M54 28 L66 48 L57 46 L50 30 Z" fill="#8f2929"/>
+            <circle cx="50" cy="26" r="7" fill="#db5151"/>
+          </svg>
+          <div class="gift-tag">
+            <div class="tag-hole"></div>
+            <div class="tag-greeting">Glædelig jul</div>
+            <div class="tag-recipient">Til Ida</div>
+            <div class="tag-from">Fra Jonas</div>
+            <button class="open-btn">Pak gaven op</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="player-view">
+      <div class="nav-row">
+        <button class="pill-btn" onclick="goHome()">← Tilbage til gaverne</button>
+        <div class="tabs">
+          <button class="tab-btn" id="tab-mor" onclick="openGift('mor')">Til Mor</button>
+          <button class="tab-btn" id="tab-far" onclick="openGift('far')">Til Far</button>
+          <button class="tab-btn" id="tab-ida" onclick="openGift('ida')">Til Ida</button>
+        </div>
+      </div>
+
+      <div class="studio-card">
+        <div class="track-header">
+          <div class="vinyl-cover">
+            <div class="sleeve">
+              <img id="cov-photo" class="sleeve-photo" src="Jonas og Loine.png" alt="Cover" onerror="this.style.display='none'">
+              <div class="sleeve-overlay">
+                <div class="sleeve-id" id="cov-id">JLH-2026-001</div>
+                <div class="sleeve-title" id="cov-title">Juno-60 Glow</div>
+              </div>
+            </div>
+            <div class="disc" id="vinyl-disc"></div>
+          </div>
+
+          <div class="track-meta">
+            <div class="track-for" id="track-for">TIL MOR — FRA JONAS</div>
+            <h2 class="track-title" id="track-title">“Juno-60 Glow”</h2>
+            <p class="track-inspired" id="track-inspired">Inspireret af Roland Juno-60</p>
+            <a id="download-link" href="Juno-60 Glow.mp3" download="Juno-60 Glow.mp3" class="pill-btn" style="text-decoration:none;">
+              ⬇ Hent lydfil
+            </a>
+          </div>
+        </div>
+
+        <div class="audio-controls">
+          <button class="play-circle" id="play-btn" onclick="togglePlay()">▶</button>
+          <div class="progress-wrap">
+            <span id="cur-time">0:00</span>
+            <input type="range" id="seek-bar" value="0" min="0" max="100" step="0.1" oninput="seekAudio(this.value)">
+            <span id="dur-time">0:00</span>
+          </div>
+        </div>
+
+        <span class="section-label">Hvor lytter du lige nu?</span>
+        <div class="presets-grid">
+          <button class="preset-btn active" onclick="applyPreset('stue', this)">🛋 I stuen</button>
+          <button class="preset-btn" onclick="applyPreset('toilet', this)">🚽 På toilettet</button>
+          <button class="preset-btn" onclick="applyPreset('bil', this)">🚗 I bilen</button>
+          <button class="preset-btn" onclick="applyPreset('telefon', this)">📱 Gammel telefon</button>
+        </div>
+
+        <div class="eq-box">
+          <div class="eq-header">
+            <span class="section-label" style="margin:0;">Lydjustering (EQ)</span>
+            <button class="pill-btn" style="padding:0.3rem 0.8rem; font-size:0.75rem;" onclick="resetEQ()">Nulstil</button>
+          </div>
+          <div class="eq-sliders">
+            <div class="eq-band">
+              <label><span>Bas</span><span id="val-low">0 dB</span></label>
+              <input type="range" id="eq-low" min="-15" max="15" value="0" oninput="updateEQ()">
+            </div>
+            <div class="eq-band">
+              <label><span>Mellemtone</span><span id="val-mid">0 dB</span></label>
+              <input type="range" id="eq-mid" min="-15" max="15" value="0" oninput="updateEQ()">
+            </div>
+            <div class="eq-band">
+              <label><span>Diskant</span><span id="val-high">0 dB</span></label>
+              <input type="range" id="eq-high" min="-15" max="15" value="0" oninput="updateEQ()">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="cert-header-bar">
+        <h3>Dit ejerskabsbevis</h3>
+        <button class="gold-btn" onclick="window.print()">Gem eller print bevis (PDF)</button>
+      </div>
+
+      <div class="certificate" id="certificate-print">
+        <div class="cert-border-outer">
+          <div class="cert-border-inner">
+            <div class="cert-top-meta">
+              <span>✦ ORIGINAL MASTER EDITION</span>
+              <span id="cert-reg-top">NR. JLH-2026-001 ✦</span>
+            </div>
+
+            <div class="cert-badge">OFFICIELT MUSIK- &amp; EJERSKABSCERTIFIKAT</div>
+            <div class="cert-title">EJERSKABSBEVIS</div>
+            <div class="cert-sub">Eksklusiv Juleudgivelse — 24. December 2026</div>
+
+            <p class="cert-body-text">
+              Hermed bekræftes og dokumenteres det officielt, at fuldt og uindskrænket ejerskab af nedennævnte originale musikværk overdrages til:
+            </p>
+
+            <div class="owner-box">
+              <div class="owner-name" id="cert-owner">Lone Linné Herskind</div>
+              <div class="owner-role" id="cert-role">OFFICIEL VÆRKSEJER (MOR)</div>
+            </div>
+
+            <div class="work-box">
+              <div class="work-box-label">ORIGINALT INSTRUMENTAL BEAT</div>
+              <div class="work-box-title" id="cert-work-title">“Juno-60 Glow”</div>
+              <div class="work-box-sub" id="cert-work-sub">Inspireret af Roland Juno-60 • Produceret af Jonas Linné Herskind</div>
+            </div>
+
+            <p class="cert-body-text">
+              Dette certifikat beviser, at <strong id="cert-owner-inline">Lone Linné Herskind</strong> er den enestående og retmæssige ejer af lydfilen og masterudgaven af <em id="cert-work-inline">“Juno-60 Glow”</em>, komponeret, arrangeret og produceret personligt som julegave af <strong>Jonas Linné Herskind</strong>.
+            </p>
+
+            <table class="cert-table">
+              <tr><td>VÆRKETS TITEL</td><td id="tbl-title">Juno-60 Glow</td></tr>
+              <tr><td>RETMÆSSIG EJER</td><td id="tbl-owner">Lone Linné Herskind</td></tr>
+              <tr><td>KOMPONIST &amp; PRODUCER</td><td>Jonas Linné Herskind</td></tr>
+              <tr><td>UDGIVELSESDATO</td><td>24. december 2026</td></tr>
+              <tr><td>REGISTRERINGS-ID</td><td id="tbl-id">JLH-2026-001</td></tr>
+            </table>
+
+            <div class="cert-signatures">
+              <div class="sig-block">
+                <div class="sig-script">Jonas Linné Herskind</div>
+                <div class="sig-label">PRODUCER &amp; UDSTEDER</div>
+              </div>
+              <div class="wax-seal">100% ORIGINAL MASTER BEAT JUL 2026</div>
+              <div class="sig-block">
+                <div class="sig-script" id="sig-owner">Lone Linné Herskind</div>
+                <div class="sig-label">OFFICIEL EJER</div>
+              </div>
+            </div>
+
+            <p class="cert-footer-note">
+              Certifikatet giver ubegrænset personlig brugs- og lytteret til masterfilen samt fuld ret til at afspille værket på højeste lydstyrke hele julen.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="file-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-card">
+      <h3>Indlæs lydfiler</h3>
+      <p>Vælg filerne direkte fra din computer – du behøver ikke omdøbe dem, hvis du vil lytte med det samme.</p>
+      <div class="file-row">
+        <label>Til Mor</label>
+        <input type="file" accept="audio/*" onchange="loadCustomFile('mor', this)">
+      </div>
+      <div class="file-row">
+        <label>Til Far</label>
+        <input type="file" accept="audio/*" onchange="loadCustomFile('far', this)">
+      </div>
+      <div class="file-row">
+        <label>Til Ida</label>
+        <input type="file" accept="audio/*" onchange="loadCustomFile('ida', this)">
+      </div>
+      <div class="file-row">
+        <label>Valgfri Pejselyd (Standard: indbygget varm pejs)</label>
+        <input type="file" accept="audio/*" onchange="loadCustomFireplace(this)">
+      </div>
+      <button class="gold-btn" style="width:100%; margin-top:0.5rem;" onclick="closeModal()">Færdig</button>
+    </div>
+  </div>
+
+  <audio id="main-audio" preload="metadata"></audio>
+  <audio id="custom-fire-audio" loop></audio>
+
+  <script>
+    const gifts = {
+      mor: {
+        short: "Mor",
+        fullName: "Lone Linné Herskind",
+        role: "OFFICIEL VÆRKSEJER (MOR)",
+        title: "Juno-60 Glow",
+        inspired: "Inspireret af Roland Juno-60",
+        regId: "JLH-2026-001",
+        file: "Juno-60 Glow.mp3",
+        photo: "Jonas og Loine.png"
+      },
+      far: {
+        short: "Far",
+        fullName: "Skafte Linné Herskind",
+        role: "OFFICIEL VÆRKSEJER (FAR)",
+        title: "Stratocaster Groove",
+        inspired: "Inspireret af Fender Stratocaster",
+        regId: "JLH-2026-002",
+        file: "Stratocaster Groove.mp3",
+        photo: "Jonas og skafte.png"
+      },
+      ida: {
+        short: "Ida",
+        fullName: "Ida Linné Herskind",
+        role: "OFFICIEL VÆRKSEJER (IDA)",
+        title: "Winter Rhodes",
+        inspired: "Inspireret af Fender Rhodes",
+        regId: "JLH-2026-003",
+        file: "Winter Rhodes.mp3",
+        photo: "Jonas og Ida.jpg"
+      }
+    };
+
+    let currentGiftKey = 'mor';
+
+    const embersContainer = document.getElementById('embers');
+    for (let i = 0; i < 18; i++) {
+      const e = document.createElement('div');
+      e.className = 'ember';
+      e.style.left = Math.random() * 100 + 'vw';
+      e.style.animationDuration = (7 + Math.random() * 9) + 's';
+      e.style.animationDelay = (Math.random() * 8) + 's';
+      embersContainer.appendChild(e);
+    }
+
+    let audioCtx, sourceNode, lowFilter, midFilter, highFilter;
+    const audioEl = document.getElementById('main-audio');
+
+    function initAudioGraph() {
+      if (audioCtx) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      sourceNode = audioCtx.createMediaElementSource(audioEl);
+
+      lowFilter = audioCtx.createBiquadFilter();
+      lowFilter.type = 'lowshelf';
+      lowFilter.frequency.value = 220;
+
+      midFilter = audioCtx.createBiquadFilter();
+      midFilter.type = 'peaking';
+      midFilter.frequency.value = 1000;
+      midFilter.Q.value = 1;
+
+      highFilter = audioCtx.createBiquadFilter();
+      highFilter.type = 'highshelf';
+      highFilter.frequency.value = 3500;
+
+      sourceNode.connect(lowFilter);
+      lowFilter.connect(midFilter);
+      midFilter.connect(highFilter);
+      highFilter.connect(audioCtx.destination);
+    }
+
+    function updateEQ() {
+      const l = document.getElementById('eq-low').value;
+      const m = document.getElementById('eq-mid').value;
+      const h = document.getElementById('eq-high').value;
+
+      document.getElementById('val-low').textContent = l + ' dB';
+      document.getElementById('val-mid').textContent = m + ' dB';
+      document.getElementById('val-high').textContent = h + ' dB';
+
+      if (lowFilter) {
+        lowFilter.gain.value = parseFloat(l);
+        midFilter.gain.value = parseFloat(m);
+        highFilter.gain.value = parseFloat(h);
+      }
+    }
+
+    function resetEQ() {
+      document.getElementById('eq-low').value = 0;
+      document.getElementById('eq-mid').value = 0;
+      document.getElementById('eq-high').value = 0;
+      updateEQ();
+    }
+
+    function applyPreset(type, btn) {
+      document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const map = {
+        stue: [0, 0, 0],
+        toilet: [-8, 4, -5],
+        bil: [6, -2, 4],
+        telefon: [-12, 7, -6]
+      };
+      const [l, m, h] = map[type];
+      document.getElementById('eq-low').value = l;
+      document.getElementById('eq-mid').value = m;
+      document.getElementById('eq-high').value = h;
+      updateEQ();
+    }
+
+    let fireActive = false;
+    let fireNodes = [];
+    let crackleTimer = null;
+    let customFireLoaded = false;
+
+    function toggleFireplace() {
+      const btn = document.getElementById('fireplace-btn');
+      const status = document.getElementById('fireplace-status');
+      const customFire = document.getElementById('custom-fire-audio');
+
+      fireActive = !fireActive;
+
+      if (fireActive) {
+        btn.classList.add('active');
+        status.textContent = 'Pejs i baggrunden: Til';
+
+        if (customFireLoaded) {
+          customFire.volume = 0.35;
+          customFire.play();
+          return;
+        }
+
+        if (!audioCtx) initAudioGraph();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const bufferSize = audioCtx.sampleRate * 4;
+        const brownBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = brownBuffer.getChannelData(0);
+        let lastOut = 0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 2.5;
+        }
+
+        const rumbleSource = audioCtx.createBufferSource();
+        rumbleSource.buffer = brownBuffer;
+        rumbleSource.loop = true;
+
+        const lowpass = audioCtx.createBiquadFilter();
+        lowpass.type = 'lowpass';
+        lowpass.frequency.value = 115;
+
+        const rumbleGain = audioCtx.createGain();
+        rumbleGain.gain.value = 0.14;
+
+        rumbleSource.connect(lowpass);
+        lowpass.connect(rumbleGain);
+        rumbleGain.connect(audioCtx.destination);
+        rumbleSource.start();
+        fireNodes.push(rumbleSource);
+
+        const scheduleCrackle = () => {
+          if (!fireActive) return;
+          triggerSoftPop();
+          const nextDelay = 120 + Math.random() * 750;
+          crackleTimer = setTimeout(scheduleCrackle, nextDelay);
+        };
+        scheduleCrackle();
+
+      } else {
+        btn.classList.remove('active');
+        status.textContent = 'Pejs i baggrunden: Fra';
+        customFire.pause();
+        clearTimeout(crackleTimer);
+        fireNodes.forEach(n => { try { n.stop(); } catch(e){} });
+        fireNodes = [];
+      }
+    }
+
+    function triggerSoftPop() {
+      if (!audioCtx || !fireActive) return;
+      const now = audioCtx.currentTime;
+      const len = Math.floor(audioCtx.sampleRate * (0.008 + Math.random() * 0.014));
+      const popBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+      const out = popBuf.getChannelData(0);
+
+      for (let i = 0; i < len; i++) {
+        const env = Math.pow(1 - i / len, 2.5);
+        out[i] = (Math.random() * 2 - 1) * env;
+      }
+
+      const src = audioCtx.createBufferSource();
+      src.buffer = popBuf;
+
+      const bandpass = audioCtx.createBiquadFilter();
+      bandpass.type = 'bandpass';
+      bandpass.frequency.value = 1100 + Math.random() * 1400;
+      bandpass.Q.value = 1.4;
+
+      const gain = audioCtx.createGain();
+      gain.gain.value = 0.015 + Math.random() * 0.045;
+
+      src.connect(bandpass);
+      bandpass.connect(gain);
+      gain.connect(audioCtx.destination);
+      src.start(now);
+    }
+
+    function openGift(key) {
+      currentGiftKey = key;
+      const g = gifts[key];
+
+      document.getElementById('home-view').style.display = 'none';
+      document.getElementById('player-view').style.display = 'block';
+
+      document.querySelectorAll('.tab-btn').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + key).classList.add('active');
+
+      const covPhoto = document.getElementById('cov-photo');
+      covPhoto.style.display = 'block';
+      covPhoto.src = g.photo;
+
+      document.getElementById('cov-id').textContent = g.regId;
+      document.getElementById('cov-title').textContent = g.title;
+      document.getElementById('track-for').textContent = `TIL ${g.short.toUpperCase()} — FRA JONAS`;
+      document.getElementById('track-title').textContent = `“${g.title}”`;
+      document.getElementById('track-inspired').textContent = g.inspired;
+
+      const dl = document.getElementById('download-link');
+      dl.href = g.file;
+      dl.download = g.title + '.mp3';
+
+      document.getElementById('cert-reg-top').textContent = `NR. ${g.regId} ✦`;
+      document.getElementById('cert-owner').textContent = g.fullName;
+      document.getElementById('cert-role').textContent = g.role;
+      document.getElementById('cert-work-title').textContent = `“${g.title}”`;
+      document.getElementById('cert-work-sub').textContent = `${g.inspired} • Produceret af Jonas Linné Herskind`;
+      document.getElementById('cert-owner-inline').textContent = g.fullName;
+      document.getElementById('cert-work-inline').textContent = `“${g.title}”`;
+      document.getElementById('tbl-title').textContent = g.title;
+      document.getElementById('tbl-owner').textContent = g.fullName;
+      document.getElementById('tbl-id').textContent = g.regId;
+      document.getElementById('sig-owner').textContent = g.fullName;
+
+      audioEl.pause();
+      audioEl.src = g.file;
+      document.getElementById('play-btn').textContent = '▶';
+      document.getElementById('vinyl-disc').classList.remove('spinning');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      audioEl.pause();
+      document.getElementById('play-btn').textContent = '▶';
+      document.getElementById('vinyl-disc').classList.remove('spinning');
+      document.getElementById('player-view').style.display = 'none';
+      document.getElementById('home-view').style.display = 'block';
+    }
+
+    function togglePlay() {
+      initAudioGraph();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      if (audioEl.paused) {
+        audioEl.play().then(() => {
+          document.getElementById('play-btn').textContent = '⏸';
+          document.getElementById('vinyl-disc').classList.add('spinning');
+        }).catch(() => {
+          alert('Lydfilen blev ikke fundet. Klik på tandhjulet ⚙️ øverst for at vælge lydfilen fra din computer.');
+        });
+      } else {
+        audioEl.pause();
+        document.getElementById('play-btn').textContent = '▶';
+        document.getElementById('vinyl-disc').classList.remove('spinning');
+      }
+    }
+
+    audioEl.addEventListener('timeupdate', () => {
+      if (!audioEl.duration) return;
+      const pct = (audioEl.currentTime / audioEl.duration) * 100;
+      document.getElementById('seek-bar').value = pct;
+      document.getElementById('cur-time').textContent = formatTime(audioEl.currentTime);
+      document.getElementById('dur-time').textContent = formatTime(audioEl.duration);
+    });
+
+    audioEl.addEventListener('ended', () => {
+      document.getElementById('play-btn').textContent = '▶';
+      document.getElementById('vinyl-disc').classList.remove('spinning');
+    });
+
+    function seekAudio(val) {
+      if (!audioEl.duration) return;
+      audioEl.currentTime = (val / 100) * audioEl.duration;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return m + ':' + (s < 10 ? '0' : '') + s;
+    }
+
+    function openModal() {
+      document.getElementById('file-modal').style.display = 'flex';
+    }
+    function closeModal() {
+      document.getElementById('file-modal').style.display = 'none';
+    }
+    function loadCustomFile(key, input) {
+      if (input.files && input.files[0]) {
+        gifts[key].file = URL.createObjectURL(input.files[0]);
+        if (currentGiftKey === key) openGift(key);
+      }
+    }
+    function loadCustomFireplace(input) {
+      if (input.files && input.files[0]) {
+        document.getElementById('custom-fire-audio').src = URL.createObjectURL(input.files[0]);
+        customFireLoaded = true;
+        if (fireActive) {
+          toggleFireplace();
+          toggleFireplace();
+        }
+      }
+    }
+  </script>
+</body>
+</html>
